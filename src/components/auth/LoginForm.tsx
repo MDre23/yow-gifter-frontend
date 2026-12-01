@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
+import { AtSign, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -18,7 +19,6 @@ export default function LoginForm() {
     setError(null);
 
     try {
-      // Appel réel à l'API Spring Boot
       await authService.login(email, password);
       router.push("/explorer");
     } catch (err: unknown) {
@@ -43,11 +43,7 @@ export default function LoginForm() {
           Adresse e-mail
         </label>
         <div className="relative">
-          <img
-            src="/icons/at-solid.svg"
-            alt=""
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50"
-          />
+          <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type="email"
             required
@@ -72,11 +68,7 @@ export default function LoginForm() {
           </button>
         </div>
         <div className="relative">
-          <img
-            src="/icons/lock-solid.svg"
-            alt=""
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50"
-          />
+          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type={showPassword ? "text" : "password"}
             required
@@ -88,17 +80,13 @@ export default function LoginForm() {
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 transition-colors"
           >
-            <img
-              src={
-                showPassword
-                  ? "/icons/eye-slash-solid.svg"
-                  : "/icons/eye-solid.svg"
-              }
-              alt=""
-              className="w-4 h-4 opacity-50"
-            />
+            {showPassword ? (
+              <EyeOff className="w-4 h-4" />
+            ) : (
+              <Eye className="w-4 h-4" />
+            )}
           </button>
         </div>
       </div>
@@ -118,11 +106,7 @@ export default function LoginForm() {
         className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-70"
       >
         <span>{loading ? "Connexion en cours..." : "Se connecter"}</span>
-        <img
-          src="/icons/arrow-right-solid.svg"
-          alt=""
-          className="w-4 h-4 filter invert"
-        />
+        <ArrowRight className="w-4 h-4" />
       </button>
     </form>
   );

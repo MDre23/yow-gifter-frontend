@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PlusCircle } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { CategoryType, ConditionType } from "@/types";
@@ -39,7 +40,6 @@ function sanitizeInput(value: string): string {
 export default function DonnerPage() {
   const router = useRouter();
 
-  // Photos (Max 2 strictes) - Aperçus + Fichiers réels pour upload
   const [images, setImages] = useState<string[]>([]);
   const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [showQuotaAlert, setShowQuotaAlert] = useState(false);
@@ -48,7 +48,6 @@ export default function DonnerPage() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [createdDonationId, setCreatedDonationId] = useState<number | null>(null);
 
-  // Champs du formulaire - Initialisés vides
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<CategoryType>("Livres & Manuels");
   const [condition, setCondition] = useState<ConditionType>("TRES_BON");
@@ -242,7 +241,7 @@ export default function DonnerPage() {
                   disabled={loading}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-8 py-3.5 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-70"
                 >
-                  <img src="/icons/plus-circle-solid.svg" alt="" className="w-4 h-4 filter invert" />
+                  <PlusCircle className="w-4 h-4" />
                   <span>{loading ? "Enregistrement..." : "Publier mon don"}</span>
                 </button>
               </div>

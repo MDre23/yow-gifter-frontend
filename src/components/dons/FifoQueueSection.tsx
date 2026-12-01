@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { MessageSquare, HandHeart } from "lucide-react";
 
 interface FifoQueueSectionProps {
   userQueueStatus: "NONE" | "PRIORITY" | "WAITING";
@@ -29,7 +30,6 @@ export default function FifoQueueSection({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-             
               Bénéficiaire Prioritaire (Rang #1)
             </span>
             <span className="text-xs font-mono font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
@@ -46,7 +46,7 @@ export default function FifoQueueSection({
               href="/messages"
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition-all"
             >
-              <img src="/icons/comments-solid.svg" alt="" className="w-4 h-4 filter invert" />
+              <MessageSquare className="w-4 h-4" />
               <span>Contacter le donateur & fixer le RDV</span>
             </Link>
 
@@ -110,7 +110,7 @@ export default function FifoQueueSection({
             onClick={onJoinQueue}
             className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <img src="/icons/hand-holding-heart-solid.svg" alt="" className="w-4 h-4 filter invert" />
+            <HandHeart className="w-4 h-4" />
             <span>Demander cet objet</span>
           </button>
         </div>

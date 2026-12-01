@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 
 interface DonationSuccessProps {
   onReset: () => void;
@@ -7,8 +8,8 @@ interface DonationSuccessProps {
 export default function DonationSuccess({ onReset }: DonationSuccessProps) {
   return (
     <div className="bg-white rounded-2xl p-8 shadow-sm border border-emerald-100 text-center animate-in fade-in">
-      <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center text-3xl mb-4">
-        ✓
+      <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center mb-4">
+        <CheckCircle2 className="w-8 h-8" />
       </div>
       <h2 className="text-2xl font-bold text-slate-900">
         Votre don a été publié avec succès !

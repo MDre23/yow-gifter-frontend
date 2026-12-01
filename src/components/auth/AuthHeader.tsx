@@ -1,5 +1,6 @@
 // AuthHeader.tsx
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 
 export default function AuthHeader() {
   return (
@@ -22,11 +23,7 @@ export default function AuthHeader() {
           href="/"
           className="text-xs sm:text-sm font-medium text-[#E7F3EF] hover:text-white transition-colors flex items-center gap-1.5"
         >
-          <img
-            src="/icons/arrow-left-solid.svg"
-            alt=""
-            className="w-3.5 h-3.5 opacity-80 filter invert"
-          />
+          <ArrowLeft className="w-3.5 h-3.5 opacity-80" />
           Retour à l&apos;accueil
         </Link>
       </div>

@@ -1,3 +1,5 @@
+import { Search } from 'lucide-react';
+
 interface ExplorerBannerProps {
   searchQuery: string;
   onChangeSearch: (val: string) => void;
@@ -9,19 +11,13 @@ export default function ExplorerBanner({
 }: ExplorerBannerProps) {
   return (
     <div className="max-w-3xl">
-      
       <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
         Explorer les dons disponibles
       </h1>
-      
 
       {/* Barre de recherche */}
       <div className="mt-6 relative">
-        <img
-          src="/icons/search-solid.svg"
-          alt=""
-          className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 opacity-40"
-        />
+        <Search className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
         <input
           type="text"
           value={searchQuery}

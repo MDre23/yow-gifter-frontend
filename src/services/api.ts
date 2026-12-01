@@ -40,8 +40,9 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
 
   const headers = new Headers(options.headers || {});
 
-  // Ne pas forcer Content-Type JSON si c'est du FormData (ex: upload multipart)
-  if (!(options.body instanceof FormData) && !headers.has("Content-Type")) {
+  
+  const method = options.method?.toUpperCase() || "GET";
+  if (method !== "GET" && method !== "HEAD" && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 

@@ -1,3 +1,4 @@
+import { SearchX } from "lucide-react";
 import DonationCard from "./DonationCard";
 import { Donation } from "@/types";
 
@@ -13,8 +14,8 @@ export default function DonationGrid({
   if (items.length === 0) {
     return (
       <div className="bg-white rounded-2xl p-12 text-center border border-slate-200/80 my-8">
-        <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-xl mb-3 text-slate-400">
-          🔍
+        <div className="w-14 h-14 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-3">
+          <SearchX className="w-6 h-6 text-slate-400" />
         </div>
         <h3 className="text-base font-bold text-slate-800">
           Aucun objet ne correspond à vos critères

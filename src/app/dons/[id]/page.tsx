@@ -1,10 +1,44 @@
 import { Suspense } from "react";
+import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
+import { Donation, CategoryType, ConditionType, DonationStatus } from "@/types";
 import DonationDetailClient from "./DonationDetailClient";
 
-// 🛠️ Composant interne qui lit les params (c'est lui qui est "dynamique")
 async function DonationDetailContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  return <DonationDetailClient id={id} />;
+  let initialDonation: Donation | null = null;
+  let initialError = false;
+
+  try {
+    // 1. LE SERVEUR FETCH LE DON ICI
+    const live = await donationService.getDonationById(id);
+    if (live) {
+      initialDonation = {
+        id: String(live.id),
+        title: live.title,
+        description: live.description,
+        category: live.categoryName as CategoryType,
+        condition: live.condition as ConditionType,
+        status: live.status as DonationStatus,
+        city: live.city,
+        neighborhood: live.neighborhood,
+        quantity: live.quantity,
+        images: live.imageUrls && live.imageUrls.length > 0 ? live.imageUrls : [DEFAULT_DONATION_IMAGE],
+        createdAt: live.createdAt,
+        donor: {
+          id: String(live.donor.id),
+          username: live.donor.firstName || live.donor.username,
+          city: live.donor.city,
+          neighborhood: live.donor.neighborhood,
+          campusBadge: live.donor.isVerified ? "Membre vérifié" : undefined,
+        },
+        queueCount: live.waitingRequestsCount,
+      };
+    }
+  } catch {
+    initialError = true;
+  }
+
+  return <DonationDetailClient id={id} initialDonation={initialDonation} initialError={initialError} />;
 }
 
 export default function DonationDetailPage({
@@ -13,7 +47,6 @@ export default function DonationDetailPage({
   params: Promise<{ id: string }>;
 }) {
   return (
-    // 🛠️ On enveloppe le composant dynamique dans un Suspense
     <Suspense fallback={
       <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
         <div className="text-center py-32 text-slate-500">Chargement du don...</div>

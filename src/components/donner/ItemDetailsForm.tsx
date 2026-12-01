@@ -1,3 +1,4 @@
+import { Minus, Plus } from "lucide-react";
 import { CategoryType, ConditionType } from "@/types";
 
 interface ItemDetailsFormProps {
@@ -110,9 +111,9 @@ export default function ItemDetailsForm({
             <button
               type="button"
               onClick={() => onChangeQuantity(Math.max(1, quantity - 1))}
-              className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 text-slate-700 font-bold text-base cursor-pointer"
+              className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 text-slate-700 cursor-pointer transition-colors"
             >
-              -
+              <Minus className="w-4 h-4" />
             </button>
             <span className="w-12 text-center text-sm font-bold text-slate-800">
               {quantity}
@@ -120,9 +121,9 @@ export default function ItemDetailsForm({
             <button
               type="button"
               onClick={() => onChangeQuantity(quantity + 1)}
-              className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 text-slate-700 font-bold text-base cursor-pointer"
+              className="w-10 h-10 flex items-center justify-center hover:bg-slate-200 text-slate-700 cursor-pointer transition-colors"
             >
-              +
+              <Plus className="w-4 h-4" />
             </button>
           </div>
           <span className="text-xs text-slate-500">

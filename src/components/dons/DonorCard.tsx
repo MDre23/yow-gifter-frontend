@@ -1,3 +1,5 @@
+import { Shield } from "lucide-react";
+
 interface DonorCardProps {
   username: string;
   neighborhood: string;
@@ -36,7 +38,7 @@ export default function DonorCard({
 
       {/* Garantie de confidentialité */}
       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500 flex items-start gap-2">
-        <img src="/icons/shield-alt-solid.svg" alt="" className="w-3.5 h-3.5 opacity-60 mt-0.5 shrink-0" />
+        <Shield className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
         <span>
           <strong>Confidentialité garantie :</strong> Le numéro de téléphone et le lieu de rencontre exact ne sont échangés que dans la messagerie privée après confirmation de la priorité.
         </span>

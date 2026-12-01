@@ -1,5 +1,7 @@
 "use client";
 
+import { Plus, X, Ban, AlertCircle } from "lucide-react";
+
 interface PhotoUploadSectionProps {
   images: string[];
   showQuotaAlert: boolean;
@@ -57,13 +59,13 @@ export default function PhotoUploadSection({
               className="absolute top-2 right-2 w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md transition-colors cursor-pointer"
               title="Supprimer la photo 1"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
         ) : (
           <label className="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/30 hover:bg-emerald-50/70 rounded-xl aspect-4/3 flex flex-col items-center justify-center cursor-pointer transition-colors p-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-2 font-bold">
-              +
+            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mb-2">
+              <Plus className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold text-emerald-900">
               Ajouter photo 1
@@ -97,13 +99,13 @@ export default function PhotoUploadSection({
               className="absolute top-2 right-2 w-8 h-8 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center shadow-md transition-colors cursor-pointer"
               title="Supprimer la photo 2"
             >
-              ✕
+              <X className="w-4 h-4" />
             </button>
           </div>
         ) : images.length === 1 ? (
           <label className="border-2 border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/30 hover:bg-emerald-50/70 rounded-xl aspect-4/3 flex flex-col items-center justify-center cursor-pointer transition-colors p-4 text-center">
-            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mb-2 font-bold">
-              +
+            <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mb-2">
+              <Plus className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold text-emerald-900">
               Ajouter photo 2
@@ -120,10 +122,10 @@ export default function PhotoUploadSection({
           </label>
         ) : null}
 
-        {/* Slot 3 : Verrouillé (règle des 2 photos max) */}
+        {/* Slot 3 : Verrouillé */}
         <div className="relative border-2 border-dashed border-slate-200 bg-slate-50/70 rounded-xl aspect-4/3 flex flex-col items-center justify-center p-4 text-center">
-          <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center text-lg mb-2 font-bold">
-            ⊘
+          <div className="w-10 h-10 rounded-full bg-slate-200 text-slate-500 flex items-center justify-center mb-2">
+            <Ban className="w-5 h-5" />
           </div>
           <span className="text-xs font-bold text-slate-600">
             Limite atteinte
@@ -141,11 +143,11 @@ export default function PhotoUploadSection({
         </div>
       </div>
 
-      {/* Bannière d'alerte en cas de dépassement */}
+      {/* Bannière d'alerte */}
       {showQuotaAlert && (
         <div className="rounded-xl bg-red-50 border-2 border-red-500/80 p-4 shadow-sm flex items-start gap-3 animate-pulse">
-          <div className="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0 font-bold text-lg">
-            !
+          <div className="w-9 h-9 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+            <AlertCircle className="w-5 h-5" />
           </div>
           <div className="flex-1">
             <div className="flex items-center justify-between">
@@ -155,9 +157,9 @@ export default function PhotoUploadSection({
               <button
                 type="button"
                 onClick={onDismissAlert}
-                className="text-red-500 hover:text-red-800 text-sm font-bold cursor-pointer"
+                className="text-red-500 hover:text-red-800 cursor-pointer"
               >
-                ✕
+                <X className="w-4 h-4" />
               </button>
             </div>
             <p className="text-xs font-medium text-red-800 mt-1 leading-relaxed">

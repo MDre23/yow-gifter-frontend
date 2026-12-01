@@ -1,3 +1,4 @@
+import { Shield } from "lucide-react";
 import { YAOUNDE_NEIGHBORHOODS } from "@/lib/data";
 
 interface LocationSectionProps {
@@ -21,7 +22,6 @@ export default function LocationSection({
           <h2 className="text-lg font-bold text-slate-900">
             Localisation approximative
           </h2>
-          
         </div>
         <p className="text-xs text-slate-500 mt-1 pl-9">
           Indiquez seulement votre secteur. Votre adresse exacte ne sera échangée qu&apos;en privé avec le bénéficiaire retenu.
@@ -60,11 +60,7 @@ export default function LocationSection({
       </div>
 
       <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-        <img
-          src="/icons/shield-alt-solid.svg"
-          alt=""
-          className="w-4 h-4 opacity-60 mt-0.5 shrink-0"
-        />
+        <Shield className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
         <p className="text-xs text-slate-600 leading-relaxed">
           <strong>Respect strict de la vie privée :</strong> Ni votre numéro de téléphone, ni votre nom de famille, ni votre adresse exacte ne sont affichés publiquement sur l&apos;annonce.
         </p>

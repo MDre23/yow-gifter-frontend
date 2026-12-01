@@ -3,12 +3,12 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { MapPin, MessageSquare } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { authService } from "@/services/auth.service";
-import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 import { requestService } from "@/services/request.service";
-import { Donation, CategoryType, ConditionType, DonationStatus } from "@/types";
+import { Donation } from "@/types";
 import { DonationGallery, DonationSpecs, FifoQueueSection, DonorCard } from "@/components/dons";
 
 function computeRemainingSeconds(expiresAt?: string): number {
@@ -17,80 +17,57 @@ function computeRemainingSeconds(expiresAt?: string): number {
   return Math.max(0, Math.floor(diffMs / 1000));
 }
 
-export default function DonationDetailClient({ id }: { id: string }) {
+interface DonationDetailClientProps {
+  id: string;
+  initialDonation: Donation | null;
+  initialError: boolean;
+}
+
+export default function DonationDetailClient({ id, initialDonation, initialError }: DonationDetailClientProps) {
   const router = useRouter();
-  const [donation, setDonation] = useState<Donation | null>(null);
+  const [donation, setDonation] = useState<Donation | null>(initialDonation);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [userQueueStatus, setUserQueueStatus] = useState<"NONE" | "PRIORITY" | "WAITING">("NONE");
   const [queuePosition, setQueuePosition] = useState<number>(0);
-  const [totalQueue, setTotalQueue] = useState<number>(0);
+  const [totalQueue, setTotalQueue] = useState<number>(initialDonation?.queueCount || 0);
   const [timeLeft, setTimeLeft] = useState<number>(48 * 3600);
   const [currentRequestId, setCurrentRequestId] = useState<number | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  const [error, setError] = useState(false);
 
+  // On vérifie uniquement le statut de l'utilisateur côté client
   useEffect(() => {
     let isMounted = true;
 
-    async function loadDonation() {
+    async function checkUserStatus() {
+      if (typeof window === "undefined" || !localStorage.getItem("yg_jwt")) return;
+      
       try {
-        const live = await donationService.getDonationById(id);
-        if (live && isMounted) {
-          const mapped: Donation = {
-            id: String(live.id),
-            title: live.title,
-            description: live.description,
-            category: live.categoryName as CategoryType,
-            condition: live.condition as ConditionType,
-            status: live.status as DonationStatus,
-            city: live.city,
-            neighborhood: live.neighborhood,
-            quantity: live.quantity,
-            images: live.imageUrls && live.imageUrls.length > 0 ? live.imageUrls : [DEFAULT_DONATION_IMAGE],
-            createdAt: live.createdAt,
-            donor: {
-              id: String(live.donor.id),
-              username: live.donor.firstName || live.donor.username,
-              city: live.donor.city,
-              neighborhood: live.donor.neighborhood,
-              campusBadge: live.donor.isVerified ? "Membre vérifié" : undefined,
-            },
-            queueCount: live.waitingRequestsCount,
-          };
-          setDonation(mapped);
-          setTotalQueue(live.waitingRequestsCount || 0);
-
-          if (typeof window !== "undefined" && localStorage.getItem("yg_jwt")) {
-            try {
-              const [me, myRequests] = await Promise.all([
-                authService.getMe(),
-                requestService.getMyRequests(),
-              ]);
-              if (me && isMounted) {
-                setCurrentUserId(String(me.id));
-              }
-              const myReq = myRequests.find((r) => String(r.donationId) === String(id));
-              if (myReq && isMounted) {
-                setCurrentRequestId(myReq.id);
-                if (myReq.status === "PRIORITY") {
-                  setUserQueueStatus("PRIORITY");
-                  setQueuePosition(1);
-                  setTimeLeft(computeRemainingSeconds(myReq.expiresAt));
-                } else if (myReq.status === "WAITING") {
-                  setUserQueueStatus("WAITING");
-                  setQueuePosition(myReq.positionInQueue || 1);
-                }
-              }
-            } catch {}
+        const [me, myRequests] = await Promise.all([
+          authService.getMe(),
+          requestService.getMyRequests(),
+        ]);
+        
+        if (me && isMounted) setCurrentUserId(String(me.id));
+        
+        const myReq = myRequests.find((r) => String(r.donationId) === String(id));
+        if (myReq && isMounted) {
+          setCurrentRequestId(myReq.id);
+          if (myReq.status === "PRIORITY") {
+            setUserQueueStatus("PRIORITY");
+            setQueuePosition(1);
+            setTimeLeft(computeRemainingSeconds(myReq.expiresAt));
+          } else if (myReq.status === "WAITING") {
+            setUserQueueStatus("WAITING");
+            setQueuePosition(myReq.positionInQueue || 1);
           }
         }
       } catch {
-        if (isMounted) setError(true);
+        // L'utilisateur n'est peut-être pas connecté ou erreur réseau silencieuse
       }
     }
 
-    loadDonation();
+    checkUserStatus();
     return () => { isMounted = false; };
   }, [id]);
 
@@ -104,9 +81,7 @@ export default function DonationDetailClient({ id }: { id: string }) {
     const hrs = Math.floor(seconds / 3600);
     const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
-    if (hrs > 0) {
-      return `${hrs}h ${mins.toString().padStart(2, "0")}m`;
-    }
+    if (hrs > 0) return `${hrs}h ${mins.toString().padStart(2, "0")}m`;
     return `${mins.toString().padStart(2, "0")}m ${secs.toString().padStart(2, "0")}s`;
   };
 
@@ -158,18 +133,10 @@ export default function DonationDetailClient({ id }: { id: string }) {
     }
   };
 
-  if (error) return (
+  if (initialError || !donation) return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
       <AppHeader />
       <div className="text-center py-32 text-slate-500">Don introuvable ou erreur réseau.</div>
-      <Footer />
-    </div>
-  );
-
-  if (!donation) return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
-      <AppHeader />
-      <div className="text-center py-32 text-slate-500">Chargement...</div>
       <Footer />
     </div>
   );
@@ -202,17 +169,14 @@ export default function DonationDetailClient({ id }: { id: string }) {
                   </div>
                   <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900 leading-tight">{donation.title}</h1>
                   <div className="flex items-center gap-2 text-xs text-slate-600 mt-3">
-                    <img src="/icons/map-marker-alt-solid.svg" alt="" className="w-3.5 h-3.5 opacity-60" />
+                    <MapPin className="w-3.5 h-3.5 text-slate-400" />
                     <span className="font-semibold">{donation.city}</span>
                     <span>—</span>
                     <span>{donation.neighborhood}</span>
                   </div>
                 </div>
                 {actionError && (
-                  <div
-                    role="alert"
-                    className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"
-                  >
+                  <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
                     {actionError}
                   </div>
                 )}
@@ -234,7 +198,7 @@ export default function DonationDetailClient({ id }: { id: string }) {
                         href="/messages"
                         className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition-all"
                       >
-                        <img src="/icons/comments-solid.svg" alt="" className="w-4 h-4 filter invert" />
+                        <MessageSquare className="w-4 h-4" />
                         <span>Ouvrir la conversation avec le bénéficiaire</span>
                       </Link>
                     )}
