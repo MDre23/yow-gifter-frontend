@@ -1,15 +1,15 @@
+import { Suspense } from "react";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { donationService } from "@/services/donation.service";
 import { Donation, CategoryType, ConditionType, DonationStatus } from "@/types";
 import ExplorerClient from "@/app/explorer/ExplorerClient";
 
-export default async function ExplorerPage() {
+async function ExplorerData() {
   let initialDonations: Donation[] = [];
   let loadError: string | null = null;
 
   try {
-    // LE SERVEUR FETCH ICI
     const response = await donationService.getDonations({ size: 50 });
     if (response && response.content) {
       initialDonations = response.content.map((item) => ({
@@ -37,13 +37,18 @@ export default async function ExplorerPage() {
     loadError = error instanceof Error ? error.message : "Impossible de charger les dons.";
   }
 
+  return <ExplorerClient initialDonations={initialDonations} initialError={loadError} />;
+}
+
+export default function ExplorerPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <AppHeader />
       <main className="flex-1 pt-24 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          {/* On passe les données déjà téléchargées au composant client */}
-          <ExplorerClient initialDonations={initialDonations} initialError={loadError} />
+          <Suspense fallback={<div className="text-sm text-slate-500">Chargement...</div>}>
+            <ExplorerData />
+          </Suspense>
         </div>
       </main>
       <Footer />
