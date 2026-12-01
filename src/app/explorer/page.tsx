@@ -10,8 +10,12 @@ import {
 } from "@/types";
 import ExplorerClient from "@/app/explorer/ExplorerClient";
 
-/** Données toujours chargées à la demande (pas de prerender statique) */
-export const dynamic = "force-dynamic";
+/**
+ * Cache Components (Next.js 16) :
+ * - interdiction de `export const dynamic`
+ * - `instant = false` autorise le chargement runtime (équivalent force-dynamic)
+ */
+export const instant = false;
 
 async function ExplorerContent() {
   let initialDonations: Donation[] = [];
