@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import AppHeader from "@/components/layout/AppHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import Icon from "@/components/ui/Icon";
+import { authService } from "@/services/auth.service";
 import { conversationService, ConversationItem, MessageItem } from "@/services/conversation.service";
-import { donationService } from "@/services/donation.service";
+import { donationService, formatImageUrl } from "@/services/donation.service";
 import type { ChatMessage, Conversation } from "@/types";
 import { ConversationList, ConversationView } from "@/components/messages";
 
@@ -17,48 +18,76 @@ export default function MessagesPage() {
   const [closedNotice, setClosedNotice] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string>("usr-current");
   const [loading, setLoading] = useState(true);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const mapMessages = useCallback(
+    (msgList: MessageItem[], myId: string): ChatMessage[] =>
+      msgList.map((m) => ({
+        id: String(m.id),
+        senderId: m.isMine ? myId : String(m.senderId),
+        senderName: m.senderName,
+        text: m.content,
+        timestamp: new Date(m.sentAt).toLocaleTimeString("fr-FR", {
+          hour: "2-digit",
+          minute: "2-digit",
+        }),
+        isSystem: m.content.startsWith("Rendez-vous convenu"),
+      })),
+    []
+  );
 
   // Chargement des conversations réelles depuis le backend
   useEffect(() => {
     async function loadConversations() {
       try {
+        let myId = "usr-current";
+        if (typeof window !== "undefined" && localStorage.getItem("yg_jwt")) {
+          const me = await authService.getMe();
+          if (me?.id) {
+            myId = String(me.id);
+            setCurrentUserId(myId);
+          }
+        }
+
         const convList = await conversationService.getMyConversations();
         if (convList && Array.isArray(convList) && convList.length > 0) {
-          const mapped: Conversation[] = convList.map((item: ConversationItem) => ({
-            id: String(item.id),
-            donationId: String(item.donationId),
-            donationTitle: item.donationTitle,
-            donationImage: "/images/default_objet.png",
-            donorId: "donor",
-            donorName: "Donateur",
-            beneficiaryId: String(item.contact.id),
-            beneficiaryName: item.contact.firstName || item.contact.username,
-            status: item.donationStatus === "GIVEN" ? "CONCLUDED" : "ACTIVE",
-            messages: [
-              {
-                id: `msg-last-${item.id}`,
-                senderId: String(item.contact.id),
-                senderName: item.contact.firstName || item.contact.username,
-                text: item.lastMessage,
-                timestamp: new Date(item.lastMessageAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
-              },
-            ],
-          }));
+          const mapped: Conversation[] = convList.map((item: ConversationItem) => {
+            const hasLastMsg = Boolean(item.lastMessage && item.lastMessage.trim());
+            return {
+              id: String(item.id),
+              donationId: String(item.donationId),
+              donationTitle: item.donationTitle,
+              donationImage: formatImageUrl(item.donationImageUrl),
+              donorId: item.donorId ? String(item.donorId) : "donor",
+              donorName: item.donorName || "Donateur",
+              beneficiaryId: item.beneficiaryId ? String(item.beneficiaryId) : String(item.contact.id),
+              beneficiaryName: item.beneficiaryName || item.contact.firstName || item.contact.username,
+              status: item.donationStatus === "GIVEN" ? "CONCLUDED" : "ACTIVE",
+              messages: hasLastMsg
+                ? [
+                    {
+                      id: `msg-last-${item.id}`,
+                      senderId: String(item.contact.id),
+                      senderName: item.contact.firstName || item.contact.username,
+                      text: item.lastMessage,
+                      timestamp: new Date(item.lastMessageAt).toLocaleTimeString("fr-FR", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                      }),
+                    },
+                  ]
+                : [],
+            };
+          });
           setConversations(mapped);
         } else {
           setConversations([]);
         }
       } catch {
-        // En l'absence de backend démarré, initialiser à liste vide (zéro fausse donnée)
         setConversations([]);
       } finally {
         setLoading(false);
       }
-    }
-
-    if (typeof window !== "undefined") {
-      const storedEmail = localStorage.getItem("yg_user_email");
-      if (storedEmail) setCurrentUserId(storedEmail);
     }
 
     loadConversations();
@@ -67,26 +96,46 @@ export default function MessagesPage() {
   const selected = conversations.find((c) => c.id === selectedId) ?? null;
   const showChat = selected !== null || closedNotice;
 
-  const updateConversation = (id: string, change: (c: Conversation) => Conversation) =>
-    setConversations((prev) => prev.map((c) => (c.id === id ? change(c) : c)));
+  const updateConversation = useCallback(
+    (id: string, change: (c: Conversation) => Conversation) =>
+      setConversations((prev) => prev.map((c) => (c.id === id ? change(c) : c))),
+    []
+  );
+
+  // Rafraîchissement régulier des messages de la conversation sélectionnée
+  useEffect(() => {
+    if (!selectedId) return;
+    let active = true;
+    const refresh = async () => {
+      try {
+        const msgList = await conversationService.getMessages(selectedId);
+        if (active && Array.isArray(msgList)) {
+          updateConversation(selectedId, (c) => ({
+            ...c,
+            messages: mapMessages(msgList, currentUserId),
+          }));
+        }
+      } catch {}
+    };
+    const interval = setInterval(refresh, 5000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [selectedId, currentUserId, mapMessages, updateConversation]);
 
   const handleSelect = async (id: string) => {
     setClosedNotice(false);
+    setActionError(null);
     setSelectedId(id);
 
-    // Charger les messages réels pour cette conversation
     try {
       const msgList = await conversationService.getMessages(id);
-      if (msgList && Array.isArray(msgList) && msgList.length > 0) {
-        const mappedMsgs: ChatMessage[] = msgList.map((m: MessageItem) => ({
-          id: String(m.id),
-          senderId: m.isMine ? currentUserId : String(m.senderId),
-          senderName: m.senderName,
-          text: m.content,
-          timestamp: new Date(m.sentAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }),
-          isSystem: m.content.startsWith("Rendez-vous convenu"),
+      if (Array.isArray(msgList)) {
+        updateConversation(id, (c) => ({
+          ...c,
+          messages: mapMessages(msgList, currentUserId),
         }));
-        updateConversation(id, (c) => ({ ...c, messages: mappedMsgs }));
       }
     } catch {
       // Garder les messages locaux
@@ -94,15 +143,34 @@ export default function MessagesPage() {
   };
 
   const handleAddMessage = async (id: string, msg: ChatMessage) => {
+    setActionError(null);
     updateConversation(id, (c) => ({ ...c, messages: [...c.messages, msg] }));
     try {
-      await conversationService.sendMessage(id, msg.text);
-    } catch {
-      // Ignorer l'erreur réseau en mode hors ligne
+      const saved = await conversationService.sendMessage(id, msg.text);
+      updateConversation(id, (c) => ({
+        ...c,
+        messages: c.messages.map((m) =>
+          m.id === msg.id
+            ? {
+                ...m,
+                id: String(saved.id),
+                timestamp: new Date(saved.sentAt).toLocaleTimeString("fr-FR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                }),
+              }
+            : m
+        ),
+      }));
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : "Impossible d'envoyer le message."
+      );
     }
   };
 
   const handleSaveAppointment = async (id: string, appointment: Appointment, sysMsg: ChatMessage) => {
+    setActionError(null);
     updateConversation(id, (c) => ({
       ...c,
       appointment,
@@ -110,18 +178,26 @@ export default function MessagesPage() {
     }));
     try {
       await conversationService.sendMessage(id, sysMsg.text);
-    } catch {
-      // Ignorer
+    } catch (err: unknown) {
+      setActionError(
+        err instanceof Error ? err.message : "Impossible d'enregistrer le rendez-vous."
+      );
     }
   };
 
   const handleMarkAsGiven = async (id: string) => {
+    setActionError(null);
     const targetConv = conversations.find((c) => c.id === id);
     if (targetConv && targetConv.donationId) {
       try {
-        await donationService.createDonation; // Appel statut
-      } catch {
-        // Ignorer
+        await donationService.updateStatus(targetConv.donationId, "GIVEN");
+      } catch (err: unknown) {
+        setActionError(
+          err instanceof Error
+            ? err.message
+            : "Impossible de clôturer le don. Vérifiez que vous êtes bien le donateur."
+        );
+        return;
       }
     }
     setConversations((prev) => prev.filter((c) => c.id !== id));
@@ -166,6 +242,11 @@ export default function MessagesPage() {
               showChat ? "flex" : "hidden lg:flex"
             }`}
           >
+            {actionError && (
+              <div role="alert" className="mx-3 mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+                {actionError}
+              </div>
+            )}
             {selected ? (
               <ConversationView
                 key={selected.id}

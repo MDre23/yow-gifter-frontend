@@ -29,7 +29,7 @@ export default function ConversationView({
   onSaveAppointment,
   onMarkAsGiven,
 }: ConversationViewProps) {
-  const { myName, otherName, otherRole } = getParticipants(conversation, currentUserId);
+  const { isDonor, myName, otherName, otherRole } = getParticipants(conversation, currentUserId);
 
   const [newMessage, setNewMessage] = useState("");
   const [showConfirmModal, setShowConfirmModal] = useState(false);
@@ -78,15 +78,17 @@ export default function ConversationView({
       <ChatWindow
         header={
           <ChatHeader name={otherName} subtitle={`${otherRole} • En ligne`} onBack={onBack}>
-            <button
-              type="button"
-              onClick={() => setShowConfirmModal(true)}
-              className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
-            >
-              <Icon name="check-solid" className="w-3.5 h-3.5 invert" />
-              <span className="hidden sm:inline">Marquer comme « Donné »</span>
-              <span className="sm:hidden">Donné</span>
-            </button>
+            {isDonor && (
+              <button
+                type="button"
+                onClick={() => setShowConfirmModal(true)}
+                className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <Icon name="check-solid" className="w-3.5 h-3.5 invert" />
+                <span className="hidden sm:inline">Marquer comme « Donné »</span>
+                <span className="sm:hidden">Donné</span>
+              </button>
+            )}
           </ChatHeader>
         }
         banner={

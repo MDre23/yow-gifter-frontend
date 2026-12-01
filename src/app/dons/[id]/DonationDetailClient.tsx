@@ -2,21 +2,32 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
-import { donationService } from "@/services/donation.service";
+import { authService } from "@/services/auth.service";
+import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 import { requestService } from "@/services/request.service";
 import { Donation, CategoryType, ConditionType, DonationStatus } from "@/types";
 import { DonationGallery, DonationSpecs, FifoQueueSection, DonorCard } from "@/components/dons";
 
+function computeRemainingSeconds(expiresAt?: string): number {
+  if (!expiresAt) return 48 * 3600;
+  const diffMs = new Date(expiresAt).getTime() - Date.now();
+  return Math.max(0, Math.floor(diffMs / 1000));
+}
+
 export default function DonationDetailClient({ id }: { id: string }) {
+  const router = useRouter();
   const [donation, setDonation] = useState<Donation | null>(null);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [userQueueStatus, setUserQueueStatus] = useState<"NONE" | "PRIORITY" | "WAITING">("NONE");
   const [queuePosition, setQueuePosition] = useState<number>(0);
   const [totalQueue, setTotalQueue] = useState<number>(0);
-  const [timeLeft, setTimeLeft] = useState<number>(3600);
+  const [timeLeft, setTimeLeft] = useState<number>(48 * 3600);
   const [currentRequestId, setCurrentRequestId] = useState<number | null>(null);
+  const [currentUserId, setCurrentUserId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [error, setError] = useState(false);
 
   useEffect(() => {
@@ -36,7 +47,7 @@ export default function DonationDetailClient({ id }: { id: string }) {
             city: live.city,
             neighborhood: live.neighborhood,
             quantity: live.quantity,
-            images: live.imageUrls && live.imageUrls.length > 0 ? live.imageUrls : ["/images/default_objet.png"],
+            images: live.imageUrls && live.imageUrls.length > 0 ? live.imageUrls : [DEFAULT_DONATION_IMAGE],
             createdAt: live.createdAt,
             donor: {
               id: String(live.donor.id),
@@ -50,22 +61,31 @@ export default function DonationDetailClient({ id }: { id: string }) {
           setDonation(mapped);
           setTotalQueue(live.waitingRequestsCount || 0);
 
-          try {
-            const myRequests = await requestService.getMyRequests();
-            const myReq = myRequests.find((r) => String(r.donationId) === String(id));
-            if (myReq && isMounted) {
-              setCurrentRequestId(myReq.id);
-              if (myReq.status === "PRIORITY") {
-                setUserQueueStatus("PRIORITY");
-                setQueuePosition(1);
-              } else if (myReq.status === "WAITING") {
-                setUserQueueStatus("WAITING");
-                setQueuePosition(myReq.positionInQueue || 1);
+          if (typeof window !== "undefined" && localStorage.getItem("yg_jwt")) {
+            try {
+              const [me, myRequests] = await Promise.all([
+                authService.getMe(),
+                requestService.getMyRequests(),
+              ]);
+              if (me && isMounted) {
+                setCurrentUserId(String(me.id));
               }
-            }
-          } catch {}
+              const myReq = myRequests.find((r) => String(r.donationId) === String(id));
+              if (myReq && isMounted) {
+                setCurrentRequestId(myReq.id);
+                if (myReq.status === "PRIORITY") {
+                  setUserQueueStatus("PRIORITY");
+                  setQueuePosition(1);
+                  setTimeLeft(computeRemainingSeconds(myReq.expiresAt));
+                } else if (myReq.status === "WAITING") {
+                  setUserQueueStatus("WAITING");
+                  setQueuePosition(myReq.positionInQueue || 1);
+                }
+              }
+            } catch {}
+          }
         }
-      } catch (err) {
+      } catch {
         if (isMounted) setError(true);
       }
     }
@@ -81,13 +101,24 @@ export default function DonationDetailClient({ id }: { id: string }) {
   }, [userQueueStatus]);
 
   const formatTime = (seconds: number) => {
-    const mins = Math.floor(seconds / 60);
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
     const secs = seconds % 60;
+    if (hrs > 0) {
+      return `${hrs}h ${mins.toString().padStart(2, "0")}m`;
+    }
     return `${mins.toString().padStart(2, "0")}m ${secs.toString().padStart(2, "0")}s`;
   };
 
   const handleJoinQueue = async () => {
     if (!donation) return;
+    setActionError(null);
+
+    if (typeof window !== "undefined" && !localStorage.getItem("yg_jwt")) {
+      router.push("/auth");
+      return;
+    }
+
     try {
       const req = await requestService.joinQueue(id);
       setCurrentRequestId(req.id);
@@ -95,19 +126,30 @@ export default function DonationDetailClient({ id }: { id: string }) {
         setUserQueueStatus("PRIORITY");
         setQueuePosition(1);
         setTotalQueue((prev) => prev + 1);
-        setTimeLeft(48 * 3600);
+        setTimeLeft(computeRemainingSeconds(req.expiresAt));
+        setDonation((prev) => (prev ? { ...prev, status: "RESERVED" } : prev));
       } else {
         setUserQueueStatus("WAITING");
         setQueuePosition(req.positionInQueue || totalQueue + 1);
         setTotalQueue((prev) => prev + 1);
       }
-    } catch { alert("Erreur lors de la demande"); }
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : "Erreur lors de la demande";
+      setActionError(msg);
+    }
   };
 
   const handleCancelRequest = async () => {
     if (confirm("Êtes-vous sûr de vouloir vous désister ?")) {
+      setActionError(null);
       if (currentRequestId) {
-        try { await requestService.cancelRequest(currentRequestId); } catch {}
+        try {
+          await requestService.cancelRequest(currentRequestId);
+        } catch (err: unknown) {
+          const msg = err instanceof Error ? err.message : "Erreur lors du désistement";
+          setActionError(msg);
+          return;
+        }
       }
       setUserQueueStatus("NONE");
       setQueuePosition(0);
@@ -166,7 +208,48 @@ export default function DonationDetailClient({ id }: { id: string }) {
                     <span>{donation.neighborhood}</span>
                   </div>
                 </div>
-                <FifoQueueSection userQueueStatus={userQueueStatus} queuePosition={queuePosition} totalQueue={totalQueue} timeLeft={timeLeft} formatTime={formatTime} onJoinQueue={handleJoinQueue} onCancelRequest={handleCancelRequest} />
+                {actionError && (
+                  <div
+                    role="alert"
+                    className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"
+                  >
+                    {actionError}
+                  </div>
+                )}
+
+                {currentUserId && currentUserId === donation.donor.id ? (
+                  <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5 space-y-3">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                      Vous êtes le donateur de cet objet
+                    </span>
+                    <p className="text-xs text-slate-600 leading-relaxed">
+                      {donation.status === "RESERVED"
+                        ? "Un bénéficiaire prioritaire attend votre réponse dans la messagerie pour fixer le rendez-vous."
+                        : totalQueue === 0
+                        ? "Votre annonce est visible dans le catalogue. Dès qu'une personne la demandera, une conversation privée sera créée automatiquement."
+                        : `${totalQueue} personne(s) dans la file d'attente.`}
+                    </p>
+                    {donation.status === "RESERVED" && (
+                      <Link
+                        href="/messages"
+                        className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition-all"
+                      >
+                        <img src="/icons/comments-solid.svg" alt="" className="w-4 h-4 filter invert" />
+                        <span>Ouvrir la conversation avec le bénéficiaire</span>
+                      </Link>
+                    )}
+                  </div>
+                ) : (
+                  <FifoQueueSection
+                    userQueueStatus={userQueueStatus}
+                    queuePosition={queuePosition}
+                    totalQueue={totalQueue}
+                    timeLeft={timeLeft}
+                    formatTime={formatTime}
+                    onJoinQueue={handleJoinQueue}
+                    onCancelRequest={handleCancelRequest}
+                  />
+                )}
                 <DonorCard username={donation.donor.username} neighborhood={donation.donor.neighborhood} campusBadge={donation.donor.campusBadge} />
               </div>
             </div>

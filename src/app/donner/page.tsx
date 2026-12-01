@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { CategoryType, ConditionType } from "@/types";
@@ -23,12 +24,29 @@ const categoryToIdMap: Record<CategoryType, number> = {
   "Autres": 6,
 };
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+]);
+
+function sanitizeInput(value: string): string {
+  return value.replace(/[\u0000-\u001F\u007F]/g, " ").trim();
+}
+
 export default function DonnerPage() {
-  // Photos (Max 2 strictes) - Initialisé vide
+  const router = useRouter();
+
+  // Photos (Max 2 strictes) - Aperçus + Fichiers réels pour upload
   const [images, setImages] = useState<string[]>([]);
+  const [imageFiles, setImageFiles] = useState<File[]>([]);
   const [showQuotaAlert, setShowQuotaAlert] = useState(false);
   const [quotaAttemptMessage, setQuotaAttemptMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [createdDonationId, setCreatedDonationId] = useState<number | null>(null);
 
   // Champs du formulaire - Initialisés vides
   const [title, setTitle] = useState("");
@@ -40,7 +58,14 @@ export default function DonnerPage() {
   const [neighborhood, setNeighborhood] = useState("Melen");
   const [submitted, setSubmitted] = useState(false);
 
+  useEffect(() => {
+    if (typeof window !== "undefined" && !localStorage.getItem("yg_jwt")) {
+      router.replace("/auth");
+    }
+  }, [router]);
+
   const handleAddImageAttempt = (e?: React.ChangeEvent<HTMLInputElement>) => {
+    setSubmitError(null);
     if (images.length >= 2) {
       setShowQuotaAlert(true);
       setQuotaAttemptMessage(
@@ -52,55 +77,106 @@ export default function DonnerPage() {
 
     if (e && e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      
-      // 🛠️ VÉRIFICATION DE LA TAILLE CÔTÉ CLIENT (5 Mo max)
+
+      if (file.type && !ALLOWED_IMAGE_TYPES.has(file.type.toLowerCase())) {
+        setSubmitError("Format d'image non supporté. Utilisez JPG, PNG, WEBP ou GIF.");
+        e.target.value = "";
+        return;
+      }
+
       if (file.size > 5 * 1024 * 1024) {
-        alert("L'image est trop lourde. Veuillez choisir une image de moins de 5 Mo.");
-        e.target.value = ""; // Réinitialiser l'input pour permettre de re-sélectionner
+        setSubmitError("L'image est trop lourde. Veuillez choisir une image de moins de 5 Mo.");
+        e.target.value = "";
         return;
       }
 
       const imageUrl = URL.createObjectURL(file);
       setImages((prev) => [...prev, imageUrl]);
+      setImageFiles((prev) => [...prev, file]);
       setShowQuotaAlert(false);
+      e.target.value = "";
     }
   };
 
   const removeImage = (index: number) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
+    setImages((prev) => {
+      const target = prev[index];
+      if (target && target.startsWith("blob:")) {
+        URL.revokeObjectURL(target);
+      }
+      return prev.filter((_, i) => i !== index);
+    });
+    setImageFiles((prev) => prev.filter((_, i) => i !== index));
     setShowQuotaAlert(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (images.length === 0) {
-      alert("Veuillez ajouter au moins une photo pour illustrer votre don.");
+    setSubmitError(null);
+
+    if (typeof window !== "undefined" && !localStorage.getItem("yg_jwt")) {
+      router.push("/auth");
+      return;
+    }
+
+    if (imageFiles.length === 0) {
+      setSubmitError("Veuillez ajouter au moins une photo pour illustrer votre don.");
+      return;
+    }
+
+    const cleanTitle = sanitizeInput(title);
+    const cleanDescription = sanitizeInput(description);
+
+    if (cleanTitle.length < 3 || cleanTitle.length > 100) {
+      setSubmitError("Le titre doit contenir entre 3 et 100 caractères.");
+      return;
+    }
+    if (cleanDescription.length < 5 || cleanDescription.length > 3000) {
+      setSubmitError("La description doit contenir entre 5 et 3000 caractères.");
       return;
     }
 
     setLoading(true);
     try {
-      // Tentative d'enregistrement sur l'API Spring Boot
-      const categoryId = categoryToIdMap[category] || 6;
-      await donationService.createDonation({
-        title,
-        description,
-        condition,
-        categoryId,
-        neighborhood,
-        quantity,
-      });
+      let targetId = createdDonationId;
+      if (!targetId) {
+        const categoryId = categoryToIdMap[category] || 6;
+        const created = await donationService.createDonation({
+          title: cleanTitle,
+          description: cleanDescription,
+          condition,
+          categoryId,
+          city,
+          neighborhood,
+          quantity: Math.max(1, Math.min(100, quantity)),
+        });
+        targetId = created.id;
+        setCreatedDonationId(created.id);
+      }
+
+      await donationService.uploadImages(targetId, imageFiles);
       setSubmitted(true);
-    } catch {
-      alert("Erreur lors de la publication sur le serveur. Vérifiez votre connexion.");
+      setCreatedDonationId(null);
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Erreur lors de la publication sur le serveur. Vérifiez votre connexion.";
+      setSubmitError(msg);
     } finally {
       setLoading(false);
     }
   };
 
   const handleReset = () => {
+    images.forEach((url) => {
+      if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+    });
     setSubmitted(false);
     setImages([]);
+    setImageFiles([]);
+    setCreatedDonationId(null);
+    setSubmitError(null);
     setTitle("");
     setDescription("");
   };
@@ -117,6 +193,14 @@ export default function DonnerPage() {
             <DonationSuccess onReset={handleReset} />
           ) : (
             <form onSubmit={handleSubmit} className="space-y-8">
+              {submitError && (
+                <div
+                  role="alert"
+                  className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold"
+                >
+                  {submitError}
+                </div>
+              )}
               <PhotoUploadSection
                 images={images}
                 showQuotaAlert={showQuotaAlert}

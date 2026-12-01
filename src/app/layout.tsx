@@ -17,17 +17,18 @@ export const metadata: Metadata = {
     default: "Yow Gifter",
     template: "%s | Yow Gifter",
   },
-  description:
-    "Plateforme citoyenne de don d'objets et de réemploi.",
+  description: "Plateforme citoyenne de don d'objets et de réemploi.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-dvh flex flex-col bg-background text-foreground overflow-x-hidden">
+        {children}
+      </body>
     </html>
   );
 }

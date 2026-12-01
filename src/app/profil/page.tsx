@@ -4,9 +4,9 @@ import { useState, useEffect } from "react";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { authService, UserProfile } from "@/services/auth.service";
-import { donationService } from "@/services/donation.service";
+import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 import { requestService, RequestItem as ApiRequestItem } from "@/services/request.service";
-import { Donation } from "@/types";
+import { CategoryType, ConditionType, Donation, DonationStatus } from "@/types";
 import {
   ProfileCard,
   ProfileTabs,
@@ -56,7 +56,7 @@ export default function ProfilPage() {
             id: String(r.id),
             donationId: String(r.donationId),
             title: r.donationTitle,
-            image: "/images/default_objet.png",
+            image: DEFAULT_DONATION_IMAGE,
             donorName: "Donateur",
             status: r.status,
             position: r.positionInQueue,
@@ -69,11 +69,31 @@ export default function ProfilPage() {
         // Pas de requêtes actives
       }
 
-      // Chargement des dons réels
+      // Chargement des dons réels de l'utilisateur connecté
       try {
-        const dons = await donationService.getDonations();
-        if (dons && dons.content && dons.content.length > 0) {
-          setMyDonations([]);
+        const dons = await donationService.getMyDonations();
+        if (dons && Array.isArray(dons)) {
+          const mappedDons: Donation[] = dons.map((item) => ({
+            id: String(item.id),
+            title: item.title,
+            description: item.description,
+            category: item.categoryName as CategoryType,
+            condition: item.condition as ConditionType,
+            status: item.status as DonationStatus,
+            city: item.city,
+            neighborhood: item.neighborhood,
+            quantity: item.quantity,
+            images: item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : [DEFAULT_DONATION_IMAGE],
+            createdAt: item.createdAt,
+            donor: {
+              id: String(item.donor.id),
+              username: item.donor.firstName || item.donor.username,
+              city: item.donor.city,
+              neighborhood: item.donor.neighborhood,
+            },
+            queueCount: item.waitingRequestsCount,
+          }));
+          setMyDonations(mappedDons);
         }
       } catch {
         // Pas de dons créés

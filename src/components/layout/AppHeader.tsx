@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
+import { ApiError } from "@/services/api";
 import { authService } from "@/services/auth.service";
 import { conversationService } from "@/services/conversation.service";
 
@@ -21,7 +22,9 @@ export default function AppHeader() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       const isAuth = localStorage.getItem("yg_authenticated");
-      if (!isAuth) {
+      const token = localStorage.getItem("yg_jwt");
+      if (!isAuth || !token) {
+        authService.logout();
         router.replace("/auth");
         return;
       }
@@ -29,7 +32,7 @@ export default function AppHeader() {
       if (storedName) {
         setCurrentUser({
           name: storedName,
-          location: "Melen • Yaoundé",
+          location: "Yaoundé",
         });
       }
 
@@ -41,7 +44,12 @@ export default function AppHeader() {
             location: me.neighborhood || me.city || "Yaoundé",
           });
         }
-      }).catch(() => {});
+      }).catch((err: unknown) => {
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          authService.logout();
+          router.replace("/auth");
+        }
+      });
 
       // Nombre dynamique de conversations
       conversationService.getMyConversations().then((convs) => {

@@ -1,60 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import ProductCard from '@/components/ui/ProductCard';
 import { Product } from '@/types';
-import { donationService } from "@/services/donation.service";
-
-// Données de secours si l'API Spring Boot n'est pas encore connectée
-const FALLBACK_PRODUCTS: Product[] = [
-  {
-    id: '1',
-    title: 'Ordinateur portable Dell Latitude',
-    description: 'Core i5, 8GB RAM, SSD 256GB. Batterie tenant 2 heures. Idéal pour bureautique, études et dev.',
-    category: 'Informatique',
-    location: 'Yaoundé - Melen',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDwu7IyHJVFGOWzq6JlDUpo19xo5zv9L9c8HgX1LjEfKVQFwi4PahS3wgB4nwYslj-AkUUmUYlwYRMuJnm66PdEKEyZ1wtylzqsqalLixe-xeTYl_4fNQPmNzkw2NOSrHBh35dHU3OxX_uoETpeViBpix24GRP_59E2EKDcPHsgo7w59bXITul_voe4gXmcy4TyXVhn0UhncNE1F_tQc94ZhUp7ceOhoz5P5oDx3u0m',
-    imageAlt: 'PC Portable Dell Latitude'
-  },
-  {
-    id: '2',
-    title: 'Lot manuels Algorithmique & Réseaux',
-    description: "Manuels de référence complets avec annales corrigées et fiches d'exercices d'informatique générale.",
-    category: 'Livres & Cours',
-    location: 'Yaoundé - Ngoa-Ekellé',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuB6t9YHZc63Ja3-GhCshNJYExNYB5Jhu4bTOloGjWXku39DU-MfgKBDDGFsUJc8QlHr6mRMHyOrZSZWk-39CtvpkE1JMqsYNeP8RAJGW8GTVjroC72LUHL2cBahDWBR42Xz0lae0YHfIfycp1Mi2MC-_72lhuRpnEWSy2zWtA_UQJ0A_CMPYG9sSy9ZyLcDCziHIZLQ40Q4LtGVl0JP3Nl6vuVZDuYji-ji0L_7MEkc',
-    imageAlt: 'Manuels Algorithmique'
-  },
-  {
-    id: '3',
-    title: "Bureau d'étude en bois compact",
-    description: "Dimensions 90x50 cm, tiroir fonctionnel. Prêt pour démontage rapide ou retrait sur place.",
-    category: 'Mobilier',
-    location: 'Yaoundé - Biyem-Assi',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAGjD_-4QvVBOpMqgF3yl5Q7s-iX2smAnI5LAwempbraaLjcsPmWxuvMY9ZBOC1pTyPN7iUbS0uKWLXztn-inchE4dqnHRXw23F9h8rOPOfFeK1fh5TBVEsN2119u6-bChiQ0M4moiCjiYGi2Wiwzo_9taIO_APQ9qszLQPPE_E2_pSgDgkr0u8NiN1KlDh0sqa8SVtKS9nt6Fem6jgBKSlZBaDl3ceU2KKH7ozjKb4',
-    imageAlt: 'Bureau en bois'
-  },
-  {
-    id: '4',
-    title: "Veste d'hiver et pulls chauds",
-    description: 'Taille M/L, lavés et impeccables. Parfaits pour les soirées fraîches ou la saison des pluies sur Yaoundé.',
-    category: 'Vêtements',
-    location: 'Yaoundé - Bastos',
-    image: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDSGl402dRPXf_a4DjkcukPV9dV6xMoo1SrbBlp3-fpZAgldafvr2cEQxyrNMQ0gG06u7t-asaDbUv003OSJrpafIpAW670W5MZzij3_gd-DG3ltjFn9tS0uPWSVOm97kfilSgD6W8y4kFAdVmPVf5M7TCZxAuWxGswswvC5lUaltdD7yi7wwBwVwXInawXPbekkLHHGqsxs5h2Ovl_UJOcA_sMfWYqBPVOV4bO3f6U',
-    imageAlt: 'Veste et pulls'
-  }
-];
+import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 
 export default function ProductGrid({ initialProducts }: { initialProducts?: Product[] }) {
-  const [products, setProducts] = useState<Product[]>(
-    initialProducts && initialProducts.length > 0 ? initialProducts : FALLBACK_PRODUCTS
-  );
+  const [products, setProducts] = useState<Product[]>(initialProducts ?? []);
+  const [loading, setLoading] = useState(!initialProducts || initialProducts.length === 0);
 
   useEffect(() => {
     async function loadRecent() {
       try {
         const res = await donationService.getDonations({ size: 4 });
-        if (res && res.content && res.content.length > 0) {
+        if (res && res.content) {
           const mapped: Product[] = res.content.map((d) => ({
             id: String(d.id),
             title: d.title,
@@ -64,13 +24,15 @@ export default function ProductGrid({ initialProducts }: { initialProducts?: Pro
             image:
               d.imageUrls && d.imageUrls.length > 0
                 ? d.imageUrls[0]
-                : "/images/default_objet.png",
+                : DEFAULT_DONATION_IMAGE,
             status: d.status,
           }));
           setProducts(mapped);
         }
       } catch {
-        // Fallback transparent
+        // Garde l'état actuel si hors ligne
+      } finally {
+        setLoading(false);
       }
     }
     loadRecent();
@@ -89,11 +51,32 @@ export default function ProductGrid({ initialProducts }: { initialProducts?: Pro
           
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {products.map(product => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
+        {loading ? (
+          <div className="text-center py-10 text-sm text-slate-400">
+            Chargement des dons récents...
+          </div>
+        ) : products.length === 0 ? (
+          <div className="bg-white rounded-2xl p-10 text-center border border-slate-200/80">
+            <p className="text-sm font-semibold text-slate-700">
+              Aucun don publié pour le moment.
+            </p>
+            <p className="text-xs text-slate-500 mt-1">
+              Soyez le premier à partager un objet utile gratuitement !
+            </p>
+            <Link
+              href="/donner"
+              className="inline-block mt-4 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl transition-colors"
+            >
+              Donner un objet
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {products.map(product => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

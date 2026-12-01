@@ -37,7 +37,7 @@ export default function ExplorerPage() {
             city: item.city,
             neighborhood: item.neighborhood,
             quantity: item.quantity,
-            images: item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : ["/images/default_objet.png"],
+            images: item.imageUrls && item.imageUrls.length > 0 ? item.imageUrls : ["/images/imgf_objets.png"],
             createdAt: item.createdAt,
             donor: {
               id: String(item.donor.id),
@@ -51,9 +51,8 @@ export default function ExplorerPage() {
           setIsLiveApi(true);
         }
       } catch (error) {
-        const msg = error instanceof Error ? error.message : "Email ou mot de passe incorrect.";
-        const refused = msg.startsWith("Erreur HTTP 401") || msg.startsWith("Erreur HTTP 403");
-        setLoadError(refused ? "Email ou mot de passe incorrect." : msg);
+        const msg = error instanceof Error ? error.message : "Impossible de charger les dons.";
+        setLoadError(msg);
       }
     }
     fetchLiveDonations();

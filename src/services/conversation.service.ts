@@ -4,7 +4,12 @@ export interface ConversationItem {
   id: number;
   donationId: number;
   donationTitle: string;
+  donationImageUrl?: string;
   donationStatus: string;
+  donorId: number;
+  donorName: string;
+  beneficiaryId: number;
+  beneficiaryName: string;
   contact: {
     id: number;
     username: string;
