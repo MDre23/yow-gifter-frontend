@@ -40,7 +40,6 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
 
   const headers = new Headers(options.headers || {});
 
-  
   const method = options.method?.toUpperCase() || "GET";
   if (method !== "GET" && method !== "HEAD" && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
@@ -54,9 +53,11 @@ export async function apiRequest<T>(endpoint: string, options: RequestOptions = 
     }
   }
 
+  const isServer = typeof window === "undefined";
   const response = await fetch(url, {
     ...options,
     headers,
+    ...(isServer && method === "GET" && !options.cache ? { cache: "no-store" } : {}),
   });
 
   if (!response.ok) {
