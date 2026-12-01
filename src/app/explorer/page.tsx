@@ -2,7 +2,7 @@ import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { donationService } from "@/services/donation.service";
 import { Donation, CategoryType, ConditionType, DonationStatus } from "@/types";
-import ExplorerClient from "./ExplorerClient";
+import ExplorerClient from "@/app/explorer/ExplorerClient";
 
 export default async function ExplorerPage() {
   let initialDonations: Donation[] = [];
