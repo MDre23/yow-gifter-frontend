@@ -53,7 +53,7 @@ export default function Hero() {
         <div className="flex flex-col items-center text-center">
           <div className="relative z-30 flex flex-col items-center space-y-4 sm:space-y-5 max-w-4xl">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl lg:leading-[1.1] tracking-tight font-bold text-[#F7F6F5] drop-shadow-lg">
-              Vous n'utilisez plus un objet ? Dennez.{" "}
+              Vous n'utilisez plus un objet ? Donnez.{" "}
               <br className="hidden sm:inline" />
               <span className="text-[#C8F366] font-extrabold">100% Gratuit</span>
             </h1>
