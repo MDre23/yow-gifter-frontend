@@ -30,7 +30,7 @@ export default function Pagination({ currentPage, totalPages, basePath }: Pagina
   return (
     <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-1.5 flex-wrap">
       {hasPrev && (
-        <Link href={href(currentPage - 1)} className={`${navBtn} text-slate-700 hover:bg-slate-100`}>
+        <Link href={href(currentPage - 1)} aria-label="Page précédente" className={`${navBtn} text-slate-700 hover:bg-slate-100`}>
           <ChevronLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Précédent</span>
         </Link>
