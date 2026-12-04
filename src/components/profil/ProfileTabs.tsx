@@ -1,3 +1,5 @@
+import { Gift, HandHeart } from "lucide-react";
+
 interface ProfileTabsProps {
   activeTab: "donations" | "requests";
   donationsCount: number;
@@ -16,34 +18,26 @@ export default function ProfileTabs({
       <button
         type="button"
         onClick={() => onSelectTab("donations")}
-        className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+        className={`px-5 py-2.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-2 ${
           activeTab === "donations"
             ? "bg-emerald-700 text-white shadow-xs"
             : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
         }`}
       >
-        <img
-          src="/icons/gift-solid.svg"
-          alt=""
-          className={`w-3.5 h-3.5 ${activeTab === "donations" ? "filter invert" : "opacity-60"}`}
-        />
+        <Gift className={`w-4 h-4 ${activeTab === "donations" ? "text-white" : "text-slate-400"}`} />
         <span>Mes dons publiés ({donationsCount})</span>
       </button>
 
       <button
         type="button"
         onClick={() => onSelectTab("requests")}
-        className={`px-5 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer flex items-center gap-2 ${
+        className={`px-5 py-2.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-2 ${
           activeTab === "requests"
             ? "bg-emerald-700 text-white shadow-xs"
             : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
         }`}
       >
-        <img
-          src="/icons/hand-holding-heart-solid.svg"
-          alt=""
-          className={`w-3.5 h-3.5 ${activeTab === "requests" ? "filter invert" : "opacity-60"}`}
-        />
+        <HandHeart className={`w-4 h-4 ${activeTab === "requests" ? "text-white" : "text-slate-400"}`} />
         <span>Mes demandes ({requestsCount})</span>
       </button>
     </div>

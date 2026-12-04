@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlusCircle } from "lucide-react";
 import { Donation } from "@/types";
 
 interface UserDonationsListProps {
@@ -11,14 +12,14 @@ export default function UserDonationsList({
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+        <span className="text-xs font-medium text-slate-500 uppercase tracking-wider">
           Vos annonces en ligne
         </span>
         <Link
           href="/donner"
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium shadow-xs transition-colors"
         >
-          <img src="/icons/plus-circle-solid.svg" alt="" className="w-3.5 h-3.5 filter invert" />
+          <PlusCircle className="w-4 h-4" />
           <span>Nouveau don</span>
         </Link>
       </div>
@@ -37,11 +38,11 @@ export default function UserDonationsList({
               />
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
+                  <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
                     {item.category}
                   </span>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                    className={`text-[10px] font-medium px-2 py-0.5 rounded-md ${
                       item.status === "AVAILABLE"
                         ? "bg-emerald-100 text-emerald-800"
                         : item.status === "RESERVED"
@@ -56,7 +57,7 @@ export default function UserDonationsList({
                       : "Donné ✓"}
                   </span>
                 </div>
-                <h3 className="text-sm font-bold text-slate-900 leading-snug">
+                <h3 className="text-sm font-semibold text-slate-900 leading-snug">
                   {item.title}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -68,13 +69,13 @@ export default function UserDonationsList({
             <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
               <Link
                 href={`/dons/${item.id}`}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors"
+                className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors"
               >
                 Consulter
               </Link>
               <Link
                 href="/messages"
-                className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors"
+                className="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-medium transition-colors"
               >
                 Messages & RDV
               </Link>

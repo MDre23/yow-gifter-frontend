@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { RequestStatusLabels } from "@/lib/translations"; // 🛠️ Import centralisé
+import { MessageSquare } from "lucide-react";
+import { RequestStatusLabels } from "@/lib/translations";
 
 export interface RequestItem {
   id: string;
@@ -20,7 +21,7 @@ interface UserRequestsListProps {
 export default function UserRequestsList({ requests }: UserRequestsListProps) {
   return (
     <div className="space-y-4">
-      <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">
+      <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block">
         Suivi de vos demandes en cours
       </span>
 
@@ -39,34 +40,33 @@ export default function UserRequestsList({ requests }: UserRequestsListProps) {
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   
-                  {/* 🛠️ Utilisation des traductions pour les badges de statut */}
                   {req.status === "PRIORITY" && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-extrabold px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-ping"></span>
                       {RequestStatusLabels[req.status] || req.status}
                     </span>
                   )}
                   
                   {req.status === "WAITING" && (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900">
+                    <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-900">
                       {RequestStatusLabels[req.status] || req.status} (Position #{req.position})
                     </span>
                   )}
                   
                   {req.status === "COMPLETED" && (
-                    <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-md bg-slate-900 text-white">
+                    <span className="text-[10px] font-medium px-2.5 py-0.5 rounded-md bg-slate-900 text-white">
                       {RequestStatusLabels[req.status] || req.status}
                     </span>
                   )}
 
                   {req.expiresAt && (
-                    <span className="text-[10px] font-mono font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    <span className="text-[10px] font-mono font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                       Délai : {req.expiresAt}
                     </span>
                   )}
                 </div>
 
-                <h3 className="text-sm font-bold text-slate-900 leading-snug">
+                <h3 className="text-sm font-semibold text-slate-900 leading-snug">
                   {req.title}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -79,16 +79,16 @@ export default function UserRequestsList({ requests }: UserRequestsListProps) {
               {req.status === "PRIORITY" && (
                 <Link
                   href="/messages"
-                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-all shadow-xs flex items-center gap-1.5"
                 >
-                  <img src="/icons/comments-solid.svg" alt="" className="w-3.5 h-3.5 filter invert" />
+                  <MessageSquare className="w-3.5 h-3.5" />
                   <span>Fixer le rendez-vous</span>
                 </Link>
               )}
 
               <Link
                 href={`/dons/${req.donationId}`}
-                className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-semibold transition-colors"
+                className="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-xs font-medium transition-colors"
               >
                 Détails
               </Link>

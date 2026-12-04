@@ -30,7 +30,6 @@ export default function ProfilPage() {
           setProfile(me);
         }
       } catch {
-        // Fallback local avec identifiants enregistrés
         if (typeof window !== "undefined") {
           const storedName = localStorage.getItem("yg_username") || "Mon Compte";
           const storedEmail = localStorage.getItem("yg_user_email") || "";
@@ -48,7 +47,6 @@ export default function ProfilPage() {
         }
       }
 
-      // Chargement des demandes réelles
       try {
         const reqs = await requestService.getMyRequests();
         if (reqs && reqs.length > 0) {
@@ -69,7 +67,6 @@ export default function ProfilPage() {
         // Pas de requêtes actives
       }
 
-      // Chargement des dons réels de l'utilisateur connecté
       try {
         const dons = await donationService.getMyDonations();
         if (dons && Array.isArray(dons)) {
