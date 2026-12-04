@@ -6,31 +6,27 @@ interface CategoryPillsProps {
   onSelectCategory: (cat: string) => void;
 }
 
-export default function CategoryPills({
-  selectedCategory,
-  totalCount,
-  onSelectCategory,
-}: CategoryPillsProps) {
+export default function CategoryPills({ selectedCategory, totalCount, onSelectCategory }: CategoryPillsProps) {
   return (
-    <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar">
+    <div className="flex items-center gap-2 overflow-x-auto pb-2 custom-scrollbar">
       <button
         onClick={() => onSelectCategory("Tous")}
-        className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shadow-xs cursor-pointer ${
+        className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
           selectedCategory === "Tous"
-            ? "bg-emerald-700 text-white"
-            : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+            ? "bg-[#004e3e] text-white shadow-sm"
+            : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:border-slate-300"
         }`}
       >
-        Tous les dons ({totalCount})
+        Tous ({totalCount})
       </button>
       {CATEGORIES.map((cat) => (
         <button
           key={cat.label}
           onClick={() => onSelectCategory(cat.label)}
-          className={`px-4 py-2 rounded-full text-xs font-bold whitespace-nowrap transition-all shadow-xs cursor-pointer ${
+          className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
             selectedCategory === cat.label
-              ? "bg-emerald-700 text-white"
-              : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              ? "bg-[#004e3e] text-white shadow-sm"
+              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:border-slate-300"
           }`}
         >
           {cat.label}
