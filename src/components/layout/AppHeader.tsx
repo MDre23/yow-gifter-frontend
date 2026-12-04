@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Menu, X, Search, Compass, ClipboardList, MessageSquare, PlusCircle } from "lucide-react";
@@ -69,11 +70,13 @@ export default function AppHeader() {
         {/* Logo */}
         <div className="flex items-center gap-4 shrink-0">
           <Link href="/explorer" className="flex items-center gap-2.5 group">
-            <img
-              src="/images/logo.png"
-              alt="Logo Yow Gifter"
-              className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-            />
+          <Image
+  src="/images/logo.png"
+  alt="Logo Yow Gifter"
+  width={120}
+  height={40}
+  className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+/>
             <span className="font-medium text-[#004e3e] text-xl tracking-tight leading-none hidden sm:inline">
               Yow Gifter
             </span>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image"; // AJOUT ICI
 import { MessageSquare } from "lucide-react";
 import { RequestStatusLabels } from "@/lib/translations";
 
@@ -32,11 +33,16 @@ export default function UserRequestsList({ requests }: UserRequestsListProps) {
             className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
           >
             <div className="flex items-center gap-4">
-              <img
-                src={req.image}
-                alt=""
-                className="w-16 h-16 rounded-xl object-cover shrink-0"
-              />
+              {/* REMPLACEMENT DE L'IMAGE ICI */}
+              <div className="relative w-16 h-16 shrink-0">
+                <Image
+                  src={req.image || "/images/imgf_objets.png"}
+                  alt={req.title}
+                  width={64}
+                  height={64}
+                  className="w-16 h-16 rounded-xl object-cover"
+                />
+              </div>
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   

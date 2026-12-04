@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image"; // AJOUT ICI
 import { Heart, FileUp, Compass, Check } from "lucide-react";
 
 export default function CTA() {
@@ -13,12 +14,19 @@ export default function CTA() {
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-[#C8F366]/15 blur-3xl" />
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        {/* COLONNE IMAGE */}
         <div className="lg:col-span-4 flex justify-center lg:justify-end">
-          <img
-            src="/images/img_chaine.png"
-            alt="Chaîne de solidarité Yow Gifter"
-            className="w-full max-w-md h-auto rounded-3xl object-contain drop-shadow-xl border-4 border-white/20"
-          />
+          <div className="relative w-full max-w-md aspect-[4/3]">
+            {/* REMPLACEMENT DE LA BALISE IMG */}
+            <Image
+              src="/images/img_chaine.png"
+              alt="Chaîne de solidarité Yow Gifter"
+              fill
+              sizes="(max-width: 1024px) 100vw, 33vw"
+              className="object-contain drop-shadow-xl rounded-3xl border-4 border-white/20"
+            />
+          </div>
         </div>
 
         <div className="lg:col-span-8 text-center lg:text-left space-y-6">
@@ -26,7 +34,7 @@ export default function CTA() {
             <Heart className="w-3.5 h-3.5 text-white" />
           </div>
 
-          <h2 className="text-3xl lg:text-[2.75rem] font-bold text-white tracking-tight leading-tight">
+          <h2 className="text-3xl lg:text-[2.75rem] font-semibold text-white tracking-tight leading-tight">
             Un objet encombrant qui pourrait aider un voisin ? Des manuels ou du matériel pour les étudiants ?
           </h2>
 
@@ -37,14 +45,14 @@ export default function CTA() {
           <div className="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
             <Link
               href="/auth"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C8F366] hover:bg-[#b8e356] text-[#0A4533] text-sm px-8 py-4 rounded-xl shadow-lg shadow-[#C8F366]/20 transition-transform active:scale-95 font-bold"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#C8F366] hover:bg-[#b8e356] text-[#0A4533] text-sm px-8 py-4 rounded-xl shadow-lg shadow-[#C8F366]/20 transition-transform active:scale-95 font-medium"
             >
               <FileUp className="w-4 h-4" />
               <span>Publier mon premier don maintenant</span>
             </Link>
             <Link
               href="#comment-ca-marche"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/30 text-sm px-6 py-4 rounded-xl transition-colors font-semibold backdrop-blur-sm"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/30 text-sm px-6 py-4 rounded-xl transition-colors font-medium backdrop-blur-sm"
             >
               <Compass className="w-4 h-4" />
               <span>Consulter le guide pratique</span>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { Menu, X, Home, Gift, HelpCircle, PlusCircle, LogIn } from "lucide-react";
 
@@ -15,11 +16,13 @@ export default function Header() {
           
           {/* Logo */}
           <Link href="/" className="inline-flex items-center gap-2.5 group shrink-0">
-            <img
-              src="/images/logo.png"
-              alt="Logo Yow Gifter"
-              className="h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
-            />
+          <Image
+  src="/images/logo.png"
+  alt="Logo Yow Gifter"
+  width={120}
+  height={40}
+  className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
+/>
             <span className="font-medium text-emerald-700 text-xl tracking-tight hidden sm:inline">
               Yow Gifter
             </span>

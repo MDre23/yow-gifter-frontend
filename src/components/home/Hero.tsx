@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image"; // AJOUT ICI
 import { useRef, useState } from "react";
 import { PlusCircle, Compass } from "lucide-react";
 
@@ -52,18 +53,23 @@ export default function Hero() {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 w-full pt-16 pb-2 sm:pt-20 sm:pb-12 md:pt-20 md:pb-14 lg:pt-20 lg:pb-16">
         <div className="flex flex-col items-center text-center">
           <div className="relative z-30 flex flex-col items-center space-y-4 sm:space-y-5 max-w-4xl">
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl lg:leading-[1.1] tracking-tight font-bold text-[#F7F6F5] drop-shadow-lg">
-              Vous n'utilisez plus un objet ? Donnez le.{" "}
+            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl lg:leading-[1.1] tracking-tight font-semibold text-[#F7F6F5] drop-shadow-lg">
+              Vous n'utilisez plus un objet ? Dennez.{" "}
               <br className="hidden sm:inline" />
-              <span className="text-[#C8F366] font-extrabold">100% Gratuit</span>
+              <span className="text-[#C8F366] font-bold">100% Gratuit</span>
             </h1>
           </div>
 
+          {/* CONTENEUR DE L'IMAGE */}
           <div className="relative z-10 w-full max-w-6xl h-70 sm:h-105 md:h-130 lg:h-[650px] -mt-2 sm:-mt-4 md:-mt-6">
-            <img
+            {/* REMPLACEMENT DE LA BALISE IMG */}
+            <Image
               src="/images/image3.png"
               alt="Objets à donner"
-              className="relative z-10 w-full h-full object-contain object-center scale-100 sm:scale-110 md:scale-115 lg:scale-125 mask-[radial-gradient(ellipse_75%_68%_at_50%_52%,black_38%,transparent_76%)] [-webkit-mask-image:radial-gradient(ellipse_75%_68%_at_50%_52%,black_38%,transparent_76%)] mix-blend-multiply contrast-125 brightness-110 drop-shadow-[0_0_28px_rgba(255,255,255,0.45)]"
+              fill
+              priority
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
+              className="object-contain object-center scale-100 sm:scale-110 md:scale-115 lg:scale-125 mask-[radial-gradient(ellipse_75%_68%_at_50%_52%,black_38%,transparent_76%)] [-webkit-mask-image:radial-gradient(ellipse_75%_68%_at_50%_52%,black_38%,transparent_76%)] mix-blend-multiply contrast-125 brightness-110 drop-shadow-[0_0_28px_rgba(255,255,255,0.45)]"
             />
           </div>
 
@@ -79,7 +85,7 @@ export default function Hero() {
                 boxShadow: primaryGlow,
                 transform: primaryActive ? "scale(0.98)" : `translateY(${-primaryProximity * 3}px) scale(${1 + primaryProximity * 0.03})`,
               }}
-              className="inline-flex items-center justify-center gap-2 text-[#0A4533] text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-bold backdrop-blur-md border border-[#C8F366]/60 transition-[transform,filter] duration-150"
+              className="inline-flex items-center justify-center gap-2 text-[#0A4533] text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-medium backdrop-blur-md border border-[#C8F366]/60 transition-[transform,filter] duration-150"
             >
               <PlusCircle className="w-4 h-4" />
               <span>Commencer à donner</span>
@@ -97,7 +103,7 @@ export default function Hero() {
                 boxShadow: secondaryGlow,
                 transform: secondaryActive ? "scale(0.98)" : `translateY(${-secondaryProximity * 3}px) scale(${1 + secondaryProximity * 0.03})`,
               }}
-              className="inline-flex items-center justify-center gap-2 text-[#F7F6F5] border text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-semibold backdrop-blur-md transition-[transform,filter] duration-150"
+              className="inline-flex items-center justify-center gap-2 text-[#F7F6F5] border text-sm sm:text-base px-6 sm:px-8 py-3 sm:py-3.5 rounded-xl font-medium backdrop-blur-md transition-[transform,filter] duration-150"
             >
               <Compass className="w-4 h-4 opacity-90" />
               <span>Parcourir les dons disponibles</span>

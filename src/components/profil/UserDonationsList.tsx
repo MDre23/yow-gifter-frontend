@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image"; // AJOUT ICI
 import { PlusCircle } from "lucide-react";
 import { Donation } from "@/types";
 
@@ -31,11 +32,16 @@ export default function UserDonationsList({
             className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
           >
             <div className="flex items-center gap-4">
-              <img
-                src={item.images[0]}
-                alt=""
-                className="w-16 h-16 rounded-xl object-cover shrink-0"
-              />
+              {/* REMPLACEMENT DE L'IMAGE ICI */}
+              <div className="relative w-16 h-16 shrink-0">
+                <Image
+                  src={item.images[0] || "/images/imgf_objets.png"}
+                  alt={item.title}
+                  width={64}
+                  height={64}
+                  className="w-16 h-16 rounded-xl object-cover"
+                />
+              </div>
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">
