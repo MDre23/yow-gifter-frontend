@@ -21,24 +21,24 @@ export default function ConversationList({
   currentUserId,
   selectedId,
   onSelect,
-  title = "Messagerie",
+  title = "Messages",
 }: ConversationListProps) {
   const [query, setQuery] = useState("");
   const visible = conversations.filter((c) => matchesSearch(c, query));
 
   return (
     <div className="flex flex-col flex-1 min-h-0 bg-white">
-      <div className="px-3 pt-3 pb-3 border-b border-slate-400 space-y-3 shrink-0 bg-white text-black">
+      <div className="px-4 pt-4 pb-3 space-y-3 shrink-0 bg-white">
         <div className="flex items-center gap-2">
           {/* Mobile uniquement : retour vers Explorer */}
           <Link
             href="/explorer"
             aria-label="Retour à Explorer les dons"
-            className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-emerald-600 active:bg-emerald-800 transition-colors text-slate-700 hover:text-white"
+            className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center -ml-2 hover:bg-slate-100 transition-colors text-slate-700"
           >
             <ArrowLeft className="w-5 h-5" />
           </Link>
-          <h2 className="text-base font-bold flex-1 tracking-tight">{title}</h2>
+          <h2 className="text-lg font-semibold text-slate-900 flex-1 tracking-tight">{title}</h2>
         </div>
         <SearchInput
           value={query}
@@ -49,7 +49,7 @@ export default function ConversationList({
 
       <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
         {visible.length === 0 ? (
-          <p className="p-6 text-center text-xs text-slate-500">
+          <p className="p-6 text-center text-sm text-slate-500">
             {conversations.length === 0
               ? "Aucune conversation en cours."
               : "Aucun résultat pour cette recherche."}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import SantaHat from "@/components/ui/SantaHat";
 import { Menu, X, Home, Gift, HelpCircle, PlusCircle, LogIn } from "lucide-react";
 
 export default function Header() {
@@ -23,8 +24,9 @@ export default function Header() {
   height={40}
   className="h-10 w-auto object-contain transition-transform duration-200 group-hover:scale-105"
 />
-            <span className="font-medium text-emerald-700 text-xl tracking-tight hidden sm:inline">
+            <span className="relative font-medium text-emerald-700 text-xl tracking-tight hidden sm:inline">
               Yow Gifter
+              <SantaHat />
             </span>
           </Link>
 

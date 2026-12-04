@@ -34,15 +34,15 @@ export default function AppointmentBar({
   onSaveAppointment,
 }: AppointmentBarProps) {
   return (
-    <div className="border-t border-emerald-200 bg-white px-3 sm:px-4 py-2.5 shrink-0">
+    <div className="border-t border-slate-100 bg-white px-3 sm:px-4 py-2.5 shrink-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
-          Rendez-vous de remise
+        <span className="text-xs font-medium text-slate-500">
+          Rendez-vous
         </span>
         <button
           type="button"
           onClick={onToggleEdit}
-          className="text-[11px] text-emerald-700 font-semibold hover:underline cursor-pointer"
+          className="text-xs text-[#004e3e] font-medium hover:underline cursor-pointer"
         >
           {isEditing ? "Fermer" : "Modifier"}
         </button>
@@ -72,13 +72,10 @@ export default function AppointmentBar({
           </div>
           <button
             type="submit"
-            className="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs transition-colors cursor-pointer"
+            className="w-full h-10 bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium rounded-full text-sm transition-colors cursor-pointer"
           >
             Enregistrer le rendez-vous
           </button>
-          <p className="text-[10px] text-amber-900 bg-amber-50 border border-amber-200/60 rounded-lg px-2.5 py-1.5 leading-relaxed">
-            <strong>Conseil de sécurité :</strong> privilégiez un espace public (parvis, arrêt de bus, hall).
-          </p>
         </form>
       ) : (
         <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700">
@@ -92,7 +89,7 @@ export default function AppointmentBar({
           </span>
           <span className="flex items-center gap-1.5 min-w-0">
             <Icon name="map-marker-alt-solid" className="w-3.5 h-3.5 opacity-60" />
-            <span className="font-semibold text-emerald-800 truncate">
+            <span className="font-medium text-slate-900 truncate">
               {appointment?.location || "Lieu à définir"}
             </span>
           </span>

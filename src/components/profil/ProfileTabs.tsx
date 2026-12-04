@@ -1,5 +1,3 @@
-import { Gift, HandHeart } from "lucide-react";
-
 interface ProfileTabsProps {
   activeTab: "donations" | "requests";
   donationsCount: number;
@@ -13,33 +11,31 @@ export default function ProfileTabs({
   requestsCount,
   onSelectTab,
 }: ProfileTabsProps) {
-  return (
-    <div className="flex items-center gap-2 border-b border-slate-200 mb-6 pb-2">
-      <button
-        type="button"
-        onClick={() => onSelectTab("donations")}
-        className={`px-5 py-2.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-2 ${
-          activeTab === "donations"
-            ? "bg-emerald-700 text-white shadow-xs"
-            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-        }`}
-      >
-        <Gift className={`w-4 h-4 ${activeTab === "donations" ? "text-white" : "text-slate-400"}`} />
-        <span>Mes dons publiés ({donationsCount})</span>
-      </button>
+  const tabs = [
+    { id: "donations" as const, label: "Mes dons", count: donationsCount },
+    { id: "requests" as const, label: "Mes demandes", count: requestsCount },
+  ];
 
-      <button
-        type="button"
-        onClick={() => onSelectTab("requests")}
-        className={`px-5 py-2.5 rounded-full text-xs font-medium transition-all cursor-pointer flex items-center gap-2 ${
-          activeTab === "requests"
-            ? "bg-emerald-700 text-white shadow-xs"
-            : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200"
-        }`}
-      >
-        <HandHeart className={`w-4 h-4 ${activeTab === "requests" ? "text-white" : "text-slate-400"}`} />
-        <span>Mes demandes ({requestsCount})</span>
-      </button>
+  return (
+    <div role="tablist" className="inline-flex p-1 rounded-full bg-slate-100 mb-5">
+      {tabs.map((tab) => {
+        const active = activeTab === tab.id;
+        return (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onSelectTab(tab.id)}
+            className={`h-9 px-4 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+              active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            {tab.label}
+            <span className={`ml-1.5 text-xs ${active ? "text-slate-500" : "text-slate-400"}`}>{tab.count}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // AuthHeader.tsx
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import SantaHat from "@/components/ui/SantaHat";
 
 export default function AuthHeader() {
   return (
@@ -15,8 +16,9 @@ export default function AuthHeader() {
             height={32}
             className="h-8 w-8 object-contain transition-transform duration-200 group-hover:scale-105 bg-white/95 rounded-lg p-1"
           />
-          <span className="font-bold text-white text-lg tracking-tight group-hover:text-[#E7F3EF] transition-colors">
+          <span className="relative font-bold text-white text-lg tracking-tight group-hover:text-[#E7F3EF] transition-colors">
             Yow Gifter
+            <SantaHat />
           </span>
         </Link>
 

@@ -13,7 +13,7 @@ export default function MessageBubble({
   isMe,
   isFirstOfGroup,
 }: MessageBubbleProps) {
-  const tail = isFirstOfGroup ? (isMe ? "rounded-tr-none" : "rounded-tl-none") : "";
+  const tail = isFirstOfGroup ? (isMe ? "rounded-tr-md" : "rounded-tl-md") : "";
 
   return (
     <div
@@ -22,17 +22,17 @@ export default function MessageBubble({
       }`}
     >
       <div
-        className={`max-w-[85%] sm:max-w-md px-3 pt-1.5 pb-1 rounded-lg text-xs leading-relaxed shadow-2xs ${tail} ${
+        className={`max-w-[85%] sm:max-w-md px-3.5 pt-2 pb-1.5 rounded-2xl text-sm leading-relaxed ${tail} ${
           isMe
-            ? "bg-emerald-100 text-slate-900"
+            ? "bg-[#004e3e] text-white"
             : "bg-white text-slate-800 border border-slate-200/70"
         }`}
       >
         <span className="whitespace-pre-wrap break-words">{text}</span>
-        <span className="float-right ml-3 mt-1.5 flex items-center gap-0.5 text-[10px] text-slate-400">
+        <span className={`float-right ml-3 mt-1.5 flex items-center gap-0.5 text-[10px] ${isMe ? "text-white/60" : "text-slate-400"}`}>
           {timestamp}
           {isMe && (
-            <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
+            <CheckCheck className="w-3.5 h-3.5 text-white/60" />
           )}
         </span>
       </div>

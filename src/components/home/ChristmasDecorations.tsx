@@ -2,17 +2,12 @@
 
 import { useMemo, useState, useEffect } from "react";
 import dynamic from "next/dynamic";
+import { isChristmasSeason } from "@/lib/season";
 
 const Snowfall = dynamic(() => import("react-snowfall"), { ssr: false });
 
 export default function ChristmasDecorations() {
-  // 🎄 Affiché du 1er décembre au 1er janvier inclus
-  const isChristmasTime = useMemo(() => {
-    const now = new Date();
-    const month = now.getMonth();
-    const day = now.getDate();
-    return month === 11 || (month === 0 && day === 1);
-  }, []);
+  const isChristmasTime = useMemo(() => isChristmasSeason(), []);
 
   const [snowImages, setSnowImages] = useState<HTMLImageElement[]>([]);
 

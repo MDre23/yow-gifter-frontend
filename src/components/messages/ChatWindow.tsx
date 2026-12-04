@@ -17,7 +17,6 @@ interface ChatWindowProps {
   onChangeMessage: (val: string) => void;
   onSendMessage: (e: React.FormEvent) => void;
   dateLabel?: string;
-  patternUrl?: string;
 }
 
 export default function ChatWindow({
@@ -30,7 +29,6 @@ export default function ChatWindow({
   onChangeMessage,
   onSendMessage,
   dateLabel = "Aujourd'hui",
-  patternUrl = "/chat-pattern.svg",
 }: ChatWindowProps) {
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -44,11 +42,7 @@ export default function ChatWindow({
       {banner}
 
       <div
-        className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-3 bg-emerald-50/80 custom-scrollbar"
-        style={{
-          backgroundImage: `url(${patternUrl})`,
-          backgroundSize: "240px 240px",
-        }}
+        className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-3 bg-slate-50 custom-scrollbar"
       >
         <DateSeparator label={dateLabel} />
 
@@ -81,7 +75,7 @@ export default function ChatWindow({
         value={newMessage}
         onChange={onChangeMessage}
         onSubmit={onSendMessage}
-        placeholder="Écrivez un message pour convenir de la rencontre"
+        placeholder="Écrire un message"
       />
     </div>
   );

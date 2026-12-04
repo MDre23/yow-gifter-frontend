@@ -22,25 +22,23 @@ export default function ConversationListItem({
     <button
       type="button"
       onClick={onSelect}
-      className={`w-full text-left flex items-center gap-3 px-3 py-3 border-b border-slate-100 transition-colors cursor-pointer ${
-        isSelected ? "bg-emerald-50" : "bg-white hover:bg-slate-50"
+      className={`w-full text-left flex items-center gap-3 px-4 py-3 transition-colors cursor-pointer ${
+        isSelected ? "bg-slate-100" : "bg-white hover:bg-slate-50"
       }`}
     >
       <Avatar name={otherName} />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
-          <h4 className="text-sm font-bold text-slate-900 truncate">{otherName}</h4>
-          <span className="text-[10px] text-slate-400 shrink-0">{last?.timestamp}</span>
+          <h4 className="text-sm font-semibold text-slate-900 truncate">{otherName}</h4>
+          <span className="text-[11px] text-slate-400 shrink-0">{last?.timestamp}</span>
         </div>
-        <p className="text-[11px] font-semibold text-emerald-700 truncate">
+        <p className="text-xs text-slate-600 truncate">
           {conversation.donationTitle}
         </p>
-        <div className="flex items-center gap-1.5 mt-0.5">
-          <span className="shrink-0 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">
-            {relation}
-          </span>
-          <p className="text-[11px] text-slate-500 truncate">{last?.text}</p>
-        </div>
+        <p className="text-xs text-slate-400 truncate mt-0.5">
+          <span className="text-slate-500">{relation}</span>
+          {last?.text && ` · ${last.text}`}
+        </p>
       </div>
     </button>
   );

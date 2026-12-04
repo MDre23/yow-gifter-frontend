@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { PlusCircle } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { CategoryType, ConditionType } from "@/types";
@@ -68,7 +67,7 @@ export default function DonnerPage() {
     if (images.length >= 2) {
       setShowQuotaAlert(true);
       setQuotaAttemptMessage(
-        "Limite atteinte : Chaque annonce est strictement limitée à 2 photos nettes. Supprimez une photo existante pour en choisir une autre."
+        "2 photos maximum. Supprimez-en une pour la remplacer."
       );
       if (e) e.target.value = "";
       return;
@@ -184,18 +183,18 @@ export default function DonnerPage() {
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <AppHeader />
 
-      <main className="flex-1 pt-24 pb-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6">
-          <DonnerHeader photoCount={images.length} />
+      <main className="flex-1 pt-20 sm:pt-24 pb-10">
+        <div className="max-w-2xl mx-auto px-4 sm:px-6">
+          <DonnerHeader />
 
           {submitted ? (
             <DonationSuccess onReset={handleReset} />
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {submitError && (
                 <div
                   role="alert"
-                  className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-semibold"
+                  className="px-4 py-3 rounded-2xl bg-red-50 text-red-700 text-sm"
                 >
                   {submitError}
                 </div>
@@ -228,21 +227,19 @@ export default function DonnerPage() {
                 onChangeNeighborhood={setNeighborhood}
               />
 
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <Link
                   href="/explorer"
-                  className="w-full sm:w-auto text-center px-6 py-3.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-sm font-semibold transition-colors"
+                  className="inline-flex items-center justify-center h-11 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   Annuler
                 </Link>
-
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-8 py-3.5 rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-70"
+                  className="h-11 px-7 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>{loading ? "Enregistrement..." : "Publier mon don"}</span>
+                  {loading ? "Publication…" : "Publier"}
                 </button>
               </div>
             </form>

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { IdCard, User, Cake, MapPin, ChevronDown, Check, Save } from "lucide-react";
+import { ChevronDown, Check } from "lucide-react";
 import { authService } from "@/services/auth.service";
 
 export default function PersonalInfoForm() {
@@ -49,106 +49,78 @@ export default function PersonalInfoForm() {
       
       setSaved(true);
       setTimeout(() => setSaved(false), 4000);
-    } catch (error) {
+    } catch {
       alert("Erreur lors de la mise à jour du profil. Vérifie ta connexion.");
     } finally {
       setLoading(false);
     }
   };
 
+  const input =
+    "w-full h-11 px-4 rounded-xl bg-slate-50 text-slate-900 text-sm border border-slate-200 focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15 transition-colors";
+  const label = "block text-sm font-medium text-slate-700 mb-1.5";
+
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
-      <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-800">
-            <IdCard className="w-4 h-4 opacity-75" />
-          </div>
-          <h3 className="text-base font-bold text-slate-900">Informations personnelles</h3>
-        </div>
-        <span className="text-[11px] font-bold text-emerald-800 bg-[#eaf6f4] px-3 py-1 rounded-full">Données civiles protégées</span>
-      </div>
+    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70">
+      <h2 className="text-base font-semibold text-slate-900 mb-5">Informations</h2>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Prénom et Nom */}
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-800 flex items-center justify-between">
-              <span>Prénom</span>
-              <span className="text-emerald-700 text-[11px] font-bold">Visible par tous</span>
-            </label>
-            <div className="relative flex items-center">
-              <User className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Votre prénom" className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30" />
-            </div>
+          <div>
+            <label htmlFor="pf-first" className={label}>Prénom</label>
+            <input id="pf-first" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-800 flex items-center justify-between">
-              <span>Nom</span>
-              <span className="text-slate-400 text-[11px]">Masqué au public</span>
-            </label>
-            <div className="relative flex items-center">
-              <IdCard className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Votre nom de famille" className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30" />
-            </div>
+          <div>
+            <label htmlFor="pf-last" className={label}>Nom</label>
+            <input id="pf-last" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} />
           </div>
         </div>
 
-        {/* Âge & Secteur Géographique */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-800 flex items-center justify-between">
-              <span>Âge indicatif</span>
-              <span className="text-slate-400 text-[11px]">Confiance</span>
-            </label>
-            <div className="relative flex items-center">
-              <Cake className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
-              <input type="number" min={16} max={100} value={age} onChange={(e) => setAge(parseInt(e.target.value) || 18)} className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30" />
-            </div>
+          <div>
+            <label htmlFor="pf-age" className={label}>Âge</label>
+            <input id="pf-age" type="number" min={16} max={100} value={age} onChange={(e) => setAge(parseInt(e.target.value) || 18)} className={input} />
           </div>
-          <div className="flex flex-col gap-1.5">
-            <label className="text-xs font-semibold text-slate-800 flex items-center justify-between">
-              <span>Ville / Secteur principal</span>
-              <span className="text-emerald-700 text-[11px] font-bold">Périmètre dons</span>
-            </label>
-            <div className="relative flex items-center">
-              <MapPin className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
-              <select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full h-11 pl-10 pr-8 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30 appearance-none cursor-pointer">
-                <option value="yaounde-melen">Yaoundé - Melen / Campus UY1</option>
-                <option value="yaounde-polytech">Yaoundé - ENSPY / Ngoa-Ekellé</option>
-                <option value="yaounde-bastos">Yaoundé - Bastos</option>
-                <option value="yaounde-biyemassi">Yaoundé - Biyem-Assi</option>
-                <option value="yaounde-omnisport">Yaoundé - Omnisports</option>
-                <option value="autre">Autre secteur au Cameroun</option>
+          <div>
+            <label htmlFor="pf-loc" className={label}>Quartier</label>
+            <div className="relative">
+              <select id="pf-loc" value={location} onChange={(e) => setLocation(e.target.value)} className={`${input} pr-10 appearance-none cursor-pointer`}>
+                <option value="yaounde-melen">Melen / Campus UY1</option>
+                <option value="yaounde-polytech">ENSPY / Ngoa-Ekellé</option>
+                <option value="yaounde-bastos">Bastos</option>
+                <option value="yaounde-biyemassi">Biyem-Assi</option>
+                <option value="yaounde-omnisport">Omnisports</option>
+                <option value="autre">Autre</option>
               </select>
-              <ChevronDown className="absolute right-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
+              <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
             </div>
           </div>
         </div>
 
-        {/* Bio */}
-        <div className="flex flex-col gap-1.5">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-slate-800">Bio / Courte présentation citoyenne</label>
-            <span className="text-slate-400 text-[11px]">{bio.length} / 300 caractères</span>
+        <div>
+          <div className="flex items-center justify-between mb-1.5">
+            <label htmlFor="pf-bio" className="text-sm font-medium text-slate-700">Bio</label>
+            <span className="text-xs text-slate-400">{bio.length}/300</span>
           </div>
-          <textarea rows={4} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} placeholder="Racontez pourquoi vous donnez ou ce que vous recherchez sur Yow Gifter..." className="w-full p-3 rounded-xl bg-slate-50 text-slate-900 text-xs leading-relaxed border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30 resize-none" />
+          <textarea id="pf-bio" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} className={`${input} h-auto py-3 resize-none`} />
         </div>
 
         {saved && (
-          <div className="p-3.5 rounded-xl bg-[#a3f2d8] text-[#004e3e] flex items-center gap-2 animate-in fade-in text-xs font-bold shadow-xs">
-            <Check className="w-4 h-4 opacity-80" />
-            <span>Modifications de profil enregistrées avec succès !</span>
-          </div>
+          <p role="status" className="flex items-center gap-2 text-sm text-emerald-700">
+            <Check className="w-4 h-4" />
+            Modifications enregistrées
+          </p>
         )}
 
-        <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
-          <button type="button" onClick={() => router.push("/profil")} className="w-full sm:w-auto h-11 px-6 rounded-full text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors cursor-pointer">Annuler</button>
-          <button type="submit" disabled={loading} className="w-full sm:w-auto h-11 px-6 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95">
-            <Save className="w-4 h-4" />
-            <span>{loading ? "Enregistrement..." : "Enregistrer les modifications"}</span>
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+          <button type="button" onClick={() => router.push("/profil")} className="h-11 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+            Annuler
+          </button>
+          <button type="submit" disabled={loading} className="h-11 px-6 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60">
+            {loading ? "Enregistrement…" : "Enregistrer"}
           </button>
         </div>
       </form>
-    </div>
+    </section>
   );
 }

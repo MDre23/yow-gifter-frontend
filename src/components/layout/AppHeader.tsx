@@ -7,6 +7,7 @@ import { Menu, X, Search, Compass, ClipboardList, MessageSquare, PlusCircle } fr
 import { ApiError } from "@/services/api";
 import { authService } from "@/services/auth.service";
 import { conversationService } from "@/services/conversation.service";
+import SantaHat from "@/components/ui/SantaHat";
 
 export default function AppHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -56,7 +57,7 @@ export default function AppHeader() {
         {/* Logo */}
         <Link href="/explorer" className="flex items-center gap-2 shrink-0">
           <img src="/images/logo.png" alt="Logo Yow Gifter" width={32} height={32} className="h-8 w-8 object-contain" />
-          <span className="font-semibold text-[#004e3e] text-lg tracking-tight">Yow Gifter</span>
+          <span className="relative font-semibold text-[#004e3e] text-lg tracking-tight">Yow Gifter<SantaHat /></span>
         </Link>
 
         {/* Barre de recherche centrale (plus courte, discrète) */}

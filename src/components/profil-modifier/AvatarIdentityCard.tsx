@@ -5,52 +5,56 @@ import { User, Camera } from "lucide-react";
 import { authService } from "@/services/auth.service";
 
 export default function AvatarIdentityCard() {
-  const [userName, setUserName] = useState("Mon Profil Citoyen");
-  const [avatar, setAvatar] = useState<string | null>(null); 
+  const [userName, setUserName] = useState("");
+  const [email, setEmail] = useState("");
+  const [avatar, setAvatar] = useState<string | null>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      const storedName = localStorage.getItem("yg_username");
-      if (storedName) setUserName(storedName);
-      authService.getMe().then((me) => {
-        if (me) {
-          setUserName(`${me.firstName} ${me.lastName || ""}`.trim());
-          if (me.avatarUrl) setAvatar(me.avatarUrl);
-        }
-      }).catch(() => {});
-    }
+    authService
+      .getMe()
+      .then((me) => {
+        if (!me) return;
+        setUserName(`${me.firstName} ${me.lastName || ""}`.trim());
+        setEmail(me.email);
+        if (me.avatarUrl) setAvatar(me.avatarUrl);
+      })
+      .catch(() => {
+        setUserName(localStorage.getItem("yg_username") || "");
+        setEmail(localStorage.getItem("yg_user_email") || "");
+      });
   }, []);
 
   const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      const url = URL.createObjectURL(e.target.files[0]);
-      setAvatar(url);
+      setAvatar(URL.createObjectURL(e.target.files[0]));
     }
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs flex flex-col items-center text-center relative overflow-hidden">
-      <div className="absolute -top-16 -right-16 w-36 h-36 rounded-full bg-emerald-100/40 blur-2xl pointer-events-none"></div>
-
-      <div className="relative group mb-4">
-        <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-full p-1 bg-slate-100 shadow-sm transition-transform duration-300 group-hover:scale-[1.02] overflow-hidden flex items-center justify-center">
+    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 flex items-center gap-4">
+      <div className="relative shrink-0">
+        <div className="w-20 h-20 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400">
           {avatar ? (
-            <img src={avatar} alt={userName} className="w-full h-full object-cover rounded-full bg-slate-200" />
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt={userName} className="w-full h-full object-cover" />
           ) : (
-            <div className="w-full h-full rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
-              <User className="w-14 h-14" strokeWidth={1.5} />
-            </div>
+            <User className="w-9 h-9" strokeWidth={1.5} />
           )}
         </div>
-        
-        <label htmlFor="avatar-input" className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white flex items-center justify-center cursor-pointer shadow-md transition-all active:scale-95" title="Modifier la photo">
+        <label
+          htmlFor="avatar-input"
+          title="Changer la photo"
+          className="absolute -bottom-0.5 -right-0.5 w-8 h-8 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white flex items-center justify-center cursor-pointer ring-4 ring-white transition-colors"
+        >
           <Camera className="w-4 h-4" />
         </label>
         <input id="avatar-input" type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleAvatarChange} />
       </div>
 
-      <h2 className="text-xl font-bold text-slate-900">{userName}</h2>
-      <p className="text-xs text-slate-500 mt-0.5">Membre engagé pour l&apos;économie circulaire</p>
-    </div>
+      <div className="min-w-0">
+        <h2 className="text-base font-semibold text-slate-900 truncate">{userName || "\u00a0"}</h2>
+        <p className="text-sm text-slate-500 truncate">{email}</p>
+      </div>
+    </section>
   );
 }

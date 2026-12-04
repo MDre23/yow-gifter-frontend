@@ -41,16 +41,14 @@ export default function MessagesPage() {
   useEffect(() => {
     async function loadConversations() {
       try {
-        let myId = "usr-current";
-        if (typeof window !== "undefined" && localStorage.getItem("yg_jwt")) {
-          const me = await authService.getMe();
-          if (me?.id) {
-            myId = String(me.id);
-            setCurrentUserId(myId);
-          }
+        const [meResult, convResult] = await Promise.allSettled([
+          authService.getMe(),
+          conversationService.getMyConversations(),
+        ]);
+        if (meResult.status === "fulfilled" && meResult.value?.id) {
+          setCurrentUserId(String(meResult.value.id));
         }
-
-        const convList = await conversationService.getMyConversations();
+        const convList = convResult.status === "fulfilled" ? convResult.value : [];
         if (convList && Array.isArray(convList) && convList.length > 0) {
           const mapped: Conversation[] = convList.map((item: ConversationItem) => {
             const hasLastMsg = Boolean(item.lastMessage && item.lastMessage.trim());
@@ -215,7 +213,7 @@ export default function MessagesPage() {
 
       {/* La messagerie descend proprement sous le header sur PC et prend TOUT l'espace restant */}
       <div className="flex-1 min-h-0 w-full lg:pt-20">
-        <div className="h-full max-w-6xl w-full mx-auto bg-white lg:border-x border-slate-200/80 lg:shadow-sm grid grid-cols-1 lg:grid-cols-12">
+        <div className="h-full max-w-6xl w-full mx-auto bg-white lg:rounded-t-3xl lg:border lg:border-b-0 border-slate-200/70 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
           
           {/* Liste */}
           <div
@@ -224,8 +222,16 @@ export default function MessagesPage() {
             }`}
           >
             {loading ? (
-              <div className="p-8 text-center text-xs text-slate-400">
-                Chargement des conversations...
+              <div className="divide-y divide-slate-100" aria-busy="true">
+                {[0, 1, 2, 3].map((i) => (
+                  <div key={i} className="flex items-center gap-3 px-4 py-3.5 animate-pulse">
+                    <div className="w-11 h-11 rounded-full bg-slate-100" />
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-1/3 rounded-full bg-slate-100" />
+                      <div className="h-3 w-2/3 rounded-full bg-slate-100" />
+                    </div>
+                  </div>
+                ))}
               </div>
             ) : (
               <ConversationList
@@ -244,7 +250,7 @@ export default function MessagesPage() {
             }`}
           >
             {actionError && (
-              <div role="alert" className="mx-3 mt-3 p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+              <div role="alert" className="mx-3 mt-3 px-4 py-2.5 rounded-2xl bg-red-50 text-red-700 text-sm">
                 {actionError}
               </div>
             )}
@@ -264,7 +270,7 @@ export default function MessagesPage() {
               <EmptyState
                 icon={<CheckCircle2 className="w-6 h-6 opacity-70 text-emerald-700" />}
                 title="Don remis avec succès"
-                description="La conversation a été clôturée. Merci d'avoir participé !"
+                description="La conversation est clôturée."
                 actionLabel="Retour aux conversations"
                 onAction={() => setClosedNotice(false)}
                 secondaryLabel="Explorer les dons"
@@ -272,8 +278,8 @@ export default function MessagesPage() {
               />
             ) : (
               <EmptyState
-                title="Vos conversations"
-                description="Sélectionnez une conversation pour discuter avec un donateur ou un bénéficiaire prioritaire."
+                title="Vos messages"
+                description="Sélectionnez une conversation."
               />
             )}
           </div>

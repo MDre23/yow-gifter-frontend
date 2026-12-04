@@ -1,4 +1,4 @@
-import { Shield } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { YAOUNDE_NEIGHBORHOODS } from "@/lib/data";
 
 interface LocationSectionProps {
@@ -7,63 +7,33 @@ interface LocationSectionProps {
   onChangeNeighborhood: (val: string) => void;
 }
 
-export default function LocationSection({
-  city,
-  neighborhood,
-  onChangeNeighborhood,
-}: LocationSectionProps) {
+export default function LocationSection({ city, neighborhood, onChangeNeighborhood }: LocationSectionProps) {
   return (
-    <section className="bg-white rounded-2xl p-6 sm:p-8 shadow-xs border border-slate-100 space-y-5">
-      <div className="border-b border-slate-100 pb-4">
-        <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-full bg-emerald-700 text-white flex items-center justify-center text-xs font-bold">
-            3
-          </span>
-          <h2 className="text-lg font-bold text-slate-900">
-            Localisation approximative
-          </h2>
-        </div>
-        <p className="text-xs text-slate-500 mt-1 pl-9">
-          Indiquez seulement votre secteur. Votre adresse exacte ne sera échangée qu&apos;en privé avec le bénéficiaire retenu.
-        </p>
-      </div>
+    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70">
+      <h2 className="text-base font-semibold text-slate-900">Lieu</h2>
+      <p className="text-xs text-slate-500 mt-0.5 mb-4">Seul le quartier est affiché sur l&apos;annonce.</p>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Ville
-          </label>
-          <input
-            type="text"
-            disabled
-            value={city}
-            className="w-full px-4 py-3 bg-slate-100 border border-slate-200 rounded-xl text-sm text-slate-700 cursor-not-allowed"
-          />
+          <label htmlFor="dn-city" className="block text-sm font-medium text-slate-700 mb-1.5">Ville</label>
+          <input id="dn-city" type="text" disabled value={city} className="w-full h-11 px-4 rounded-xl bg-slate-100 border border-slate-200 text-sm text-slate-500 cursor-not-allowed" />
         </div>
-
         <div>
-          <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-            Quartier / Secteur <span className="text-red-500">*</span>
-          </label>
-          <select
-            value={neighborhood}
-            onChange={(e) => onChangeNeighborhood(e.target.value)}
-            className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
-          >
-            {YAOUNDE_NEIGHBORHOODS.map((q) => (
-              <option key={q} value={q}>
-                {q}
-              </option>
-            ))}
-          </select>
+          <label htmlFor="dn-nb" className="block text-sm font-medium text-slate-700 mb-1.5">Quartier</label>
+          <div className="relative">
+            <select
+              id="dn-nb"
+              value={neighborhood}
+              onChange={(e) => onChangeNeighborhood(e.target.value)}
+              className="w-full h-11 pl-4 pr-10 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 appearance-none cursor-pointer focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15"
+            >
+              {YAOUNDE_NEIGHBORHOODS.map((q) => (
+                <option key={q} value={q}>{q}</option>
+              ))}
+            </select>
+            <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+          </div>
         </div>
-      </div>
-
-      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start gap-3">
-        <Shield className="w-4 h-4 text-slate-500 mt-0.5 shrink-0" />
-        <p className="text-xs text-slate-600 leading-relaxed">
-          <strong>Respect strict de la vie privée :</strong> Ni votre numéro de téléphone, ni votre nom de famille, ni votre adresse exacte ne sont affichés publiquement sur l&apos;annonce.
-        </p>
       </div>
     </section>
   );

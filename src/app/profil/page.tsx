@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import AppHeader from "@/components/layout/AppHeader";
 import Footer from "@/components/layout/Footer";
 import { authService, UserProfile } from "@/services/auth.service";
@@ -103,16 +104,28 @@ export default function ProfilPage() {
 
   const displayName = profile
     ? `${profile.firstName} ${profile.lastName ? profile.lastName : ""}`.trim()
-    : "Mon Profil Citoyen";
+    : "Mon profil";
+
+  const empty = (text: string, href: string, cta: string) => (
+    <div className="bg-white rounded-3xl border border-slate-200/70 p-10 text-center">
+      <p className="text-sm text-slate-500">{text}</p>
+      <Link
+        href={href}
+        className="inline-flex items-center h-10 px-5 mt-4 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors"
+      >
+        {cta}
+      </Link>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <AppHeader />
 
-      <main className="flex-1 pt-24 pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-8">
+      <main className="flex-1 pt-20 sm:pt-24 pb-10">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6">
           <ProfileCard
-            username={displayName || "Mon Profil Citoyen"}
+            username={displayName || "Mon profil"}
             city={profile?.city || "Yaoundé"}
             neighborhood={profile?.neighborhood || "Melen"}
             donationsCount={myDonations.length}
@@ -127,25 +140,27 @@ export default function ProfilPage() {
           />
 
           {loading ? (
-            <div className="p-8 text-center text-slate-400 text-sm">
-              Chargement de votre activité solidaire...
+            <div className="bg-white rounded-3xl border border-slate-200/70 divide-y divide-slate-100" aria-busy="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="flex items-center gap-4 p-4 animate-pulse">
+                  <div className="w-14 h-14 rounded-2xl bg-slate-100" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3 w-1/2 rounded-full bg-slate-100" />
+                    <div className="h-3 w-1/3 rounded-full bg-slate-100" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : activeTab === "donations" ? (
             myDonations.length > 0 ? (
               <UserDonationsList donations={myDonations} />
             ) : (
-              <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80 mt-4">
-                <p className="text-sm font-semibold text-slate-700">Vous n&apos;avez pas encore publié de don.</p>
-                <p className="text-xs text-slate-400 mt-1">Donnez une seconde vie à vos objets inutilisés en 0 FCFA.</p>
-              </div>
+              empty("Vous n'avez publié aucun don.", "/donner", "Donner un objet")
             )
           ) : myRequests.length > 0 ? (
             <UserRequestsList requests={myRequests} />
           ) : (
-            <div className="p-12 text-center bg-white rounded-2xl border border-slate-200/80 mt-4">
-              <p className="text-sm font-semibold text-slate-700">Vous n&apos;avez aucune demande active pour le moment.</p>
-              <p className="text-xs text-slate-400 mt-1">Explorez les dons disponibles pour réserver des objets utiles à vos études ou projets.</p>
-            </div>
+            empty("Aucune demande en cours.", "/explorer", "Explorer les dons")
           )}
         </div>
       </main>
