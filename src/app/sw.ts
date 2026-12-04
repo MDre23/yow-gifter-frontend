@@ -1,3 +1,5 @@
+/// <reference lib="webworker" />
+
 import { Serwist } from 'serwist';
 import type { PrecacheEntry } from 'serwist';
 
@@ -6,10 +8,11 @@ declare const self: ServiceWorkerGlobalScope & {
 };
 
 const serwist = new Serwist({
-  precacheEntries: [], // ⬅️ Aucun fichier précaché
+  // ⬇️ On utilise le manifeste pour précacher l'App Shell (JS, CSS, polices, icônes)
+  precacheEntries: self.__SW_MANIFEST,
   skipWaiting: true,
   clientsClaim: true,
-  // ⬇️ Pas de runtimeCaching → rien n'est mis en cache
+  // ⬇️ On laisse runtimeCaching vide pour ne PAS cacher les appels API (données fraîches à chaque fois)
   runtimeCaching: [],
 });
 
