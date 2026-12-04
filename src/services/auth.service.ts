@@ -22,7 +22,7 @@ export interface AuthResponse {
   user: UserProfile;
 }
 
-let pendingMe: Promise<UserProfile> | null = null;
+let pendingMe: { token: string | null; promise: Promise<UserProfile> } | null = null;
 
 export const authService = {
   async login(email: string, password: string): Promise<AuthResponse> {
@@ -67,12 +67,17 @@ export const authService = {
 
   // Mutualise les appels simultanés (AppHeader + page) en une seule requête
   getMe(): Promise<UserProfile> {
-    if (!pendingMe) {
-      pendingMe = apiRequest<UserProfile>("/auth/me").finally(() => {
-        pendingMe = null;
-      });
-    }
-    return pendingMe;
+    const token = typeof window !== "undefined" ? localStorage.getItem("yg_jwt") : null;
+    if (pendingMe?.token === token) return pendingMe.promise;
+
+    const entry = {
+      token,
+      promise: apiRequest<UserProfile>("/auth/me").finally(() => {
+        if (pendingMe === entry) pendingMe = null;
+      }),
+    };
+    pendingMe = entry;
+    return entry.promise;
   },
 
   //  NOUVELLE FONCTION ICI
