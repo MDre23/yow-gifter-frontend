@@ -9,7 +9,6 @@ import {
   RegisterForm,
   AuthSidePanel,
 } from "@/components/auth";
-import Footer from "@/components/layout/Footer";
 import { Shield, Lock } from "lucide-react";
 
 export default function AuthPage() {
@@ -17,7 +16,6 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-[#11634A] via-[#0A4533] to-[#062B20] flex flex-col">
-      {/* Cercles géométriques en arrière-plan */}
       <div className="pointer-events-none select-none absolute inset-0 overflow-hidden">
         <div className="absolute -top-32 -right-24 w-[500px] h-[500px] sm:w-[740px] sm:h-[740px] rounded-full bg-[#062B20]/55" />
         <div className="absolute top-12 -left-40 w-[440px] h-[440px] sm:w-[660px] sm:h-[660px] rounded-full bg-[#1A8766]/30" />
@@ -37,9 +35,9 @@ export default function AuthPage() {
 
                 <div className="mb-4">
                   <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
-                    {mode === "login" ? "Bienvenue sur Yow Gifter" : "Bienvenue sur Yow Gifter"}
+                    Bienvenue sur Yow Gifter
                   </h1>
-                  <p className="text-slate-500 mt-0.5 text-xs sm:text-sm">
+                  <p className="text-slate-600 mt-0.5 text-xs sm:text-sm">
                     {mode === "login"
                       ? "Connectez-vous pour continuer vos échanges et retrouver vos voisins."
                       : "Rejoignez vos voisins et participez au cercle vertueux du don libre."}
@@ -48,9 +46,10 @@ export default function AuthPage() {
 
                 <SocialButtons />
 
+                {/* CORRECTIF : text-slate-600 au lieu de text-slate-400 */}
                 <div className="relative flex items-center justify-center mb-4">
                   <div className="w-full h-px bg-slate-200" />
-                  <span className="absolute bg-white px-3 text-[11px] text-slate-400">
+                  <span className="absolute bg-white px-3 text-[11px] text-slate-600">
                     ou avec votre adresse e-mail
                   </span>
                 </div>
@@ -58,7 +57,7 @@ export default function AuthPage() {
                 {mode === "login" ? <LoginForm /> : <RegisterForm />}
 
                 <div className="mt-4 pt-3 text-center">
-                  <p className="text-xs sm:text-sm text-slate-500">
+                  <p className="text-xs sm:text-sm text-slate-600">
                     {mode === "login" ? (
                       <>
                         Pas encore de compte ?{" "}
@@ -77,14 +76,15 @@ export default function AuthPage() {
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-slate-400">
+                {/* CORRECTIF : text-slate-600 au lieu de text-slate-400 */}
+                <div className="mt-3 flex items-center justify-center gap-3 text-[11px] text-slate-600">
                   <span className="flex items-center gap-1">
-                    <Shield className="w-3 h-3 opacity-60" />
+                    <Shield className="w-3 h-3 opacity-70" />
                     Protection SSL 256-bit
                   </span>
                   <span>•</span>
                   <span className="flex items-center gap-1">
-                    <Lock className="w-3 h-3 opacity-60" />
+                    <Lock className="w-3 h-3 opacity-70" />
                     Vie privée respectée
                   </span>
                 </div>

@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image"; // AJOUT ICI
+import Image from "next/image";
 import { useRef, useState } from "react";
 import { PlusCircle, Compass } from "lucide-react";
+import ChristmasDecorations from "./ChristmasDecorations"; // AJOUT ICI
 
 export default function Hero() {
   const primaryBtnRef = useRef<HTMLAnchorElement>(null);
@@ -50,6 +51,9 @@ export default function Hero() {
       <div aria-hidden="true" className="pointer-events-none absolute -top-32 -left-24 h-64 w-64 sm:h-80 sm:w-80 rounded-full bg-[#C8F366]/20 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-72 w-72 sm:h-96 sm:w-96 rounded-full bg-[#C8F366]/15 blur-3xl" />
 
+      {/* 🎄 Décorations de Noël (neige + boules rouges/jaunes) */}
+      <ChristmasDecorations />
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 md:px-8 w-full pt-16 pb-2 sm:pt-20 sm:pb-12 md:pt-20 md:pb-14 lg:pt-20 lg:pb-16">
         <div className="flex flex-col items-center text-center">
           <div className="relative z-30 flex flex-col items-center space-y-4 sm:space-y-5 max-w-4xl">
@@ -60,9 +64,7 @@ export default function Hero() {
             </h1>
           </div>
 
-          {/* CONTENEUR DE L'IMAGE */}
           <div className="relative z-10 w-full max-w-6xl h-70 sm:h-105 md:h-130 lg:h-[650px] -mt-2 sm:-mt-4 md:-mt-6">
-            {/* REMPLACEMENT DE LA BALISE IMG */}
             <Image
               src="/images/image3.png"
               alt="Objets à donner"

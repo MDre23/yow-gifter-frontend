@@ -146,9 +146,10 @@ export default function RegisterForm() {
     }
   };
 
-  const inputClass = "w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]";
-  const inputClassNoIcon = "w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]";
+  const inputClass = "w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]";
+  const inputClassNoIcon = "w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]";
   const errorText = "text-[11px] text-red-600 mt-0.5 font-medium";
+  const labelClass = "block text-xs font-medium text-slate-800 mb-1";
 
   return (
     <div className="h-[310px] overflow-y-auto pr-1 custom-scrollbar">
@@ -161,7 +162,7 @@ export default function RegisterForm() {
 
         {/* Nom d'utilisateur */}
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Nom d&apos;utilisateur</label>
+          <label className={labelClass}>Nom d&apos;utilisateur</label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
@@ -184,7 +185,7 @@ export default function RegisterForm() {
         {/* Prénom & Nom */}
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Prénom (visible)</label>
+            <label className={labelClass}>Prénom (visible)</label>
             <input
               type="text"
               required
@@ -198,7 +199,7 @@ export default function RegisterForm() {
             {fieldErrors.firstName && <p className={errorText}>{fieldErrors.firstName}</p>}
           </div>
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Nom (masqué)</label>
+            <label className={labelClass}>Nom (masqué)</label>
             <input
               type="text"
               required
@@ -216,7 +217,7 @@ export default function RegisterForm() {
         {/* Âge & Téléphone */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Âge</label>
+            <label className={labelClass}>Âge</label>
             <input
               type="number"
               required
@@ -232,10 +233,10 @@ export default function RegisterForm() {
           </div>
 
           <div className="col-span-2">
-            <label className="block text-xs font-medium text-slate-700 mb-1">Téléphone</label>
+            <label className={labelClass}>Téléphone</label>
             <div className="relative">
               <Phone className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-              <span className="absolute left-8 top-1/2 -translate-y-1/2 text-[11px] text-slate-500 font-medium select-none">+237</span>
+              <span className="absolute left-8 top-1/2 -translate-y-1/2 text-[11px] text-slate-600 font-medium select-none">+237</span>
               <input
                 type="tel"
                 inputMode="numeric"
@@ -244,7 +245,7 @@ export default function RegisterForm() {
                 value={phone}
                 onChange={(e) => setPhone(onlyDigits(e.target.value).slice(0, 9))}
                 placeholder="6XXXXXXXX"
-                className="w-full pl-[4rem] pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
+                className="w-full pl-[4rem] pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
               />
             </div>
             {fieldErrors.phone && <p className={errorText}>{fieldErrors.phone}</p>}
@@ -253,7 +254,7 @@ export default function RegisterForm() {
 
         {/* Email */}
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Adresse e-mail</label>
+          <label className={labelClass}>Adresse e-mail</label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
@@ -273,7 +274,7 @@ export default function RegisterForm() {
         {/* Ville & Quartier */}
         <div className="grid grid-cols-2 gap-2.5">
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Ville</label>
+            <label className={labelClass}>Ville</label>
             <div className="relative">
               <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
               <select
@@ -285,7 +286,7 @@ export default function RegisterForm() {
                   const list = neighborhoodsByCity[city] || neighborhoodsByCity.default;
                   setNeighborhood(list[0] ?? "");
                 }}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533] appearance-none"
+                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533] appearance-none"
               >
                 {cities.map((city) => (
                   <option key={city} value={city}>{city}</option>
@@ -295,7 +296,7 @@ export default function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-700 mb-1">Quartier</label>
+            <label className={labelClass}>Quartier</label>
             <select
               required
               value={neighborhood}
@@ -313,7 +314,7 @@ export default function RegisterForm() {
 
         {/* Mot de passe */}
         <div>
-          <label className="block text-xs font-medium text-slate-700 mb-1">Créer un mot de passe</label>
+          <label className={labelClass}>Créer un mot de passe</label>
           <div className="relative">
             <Key className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
@@ -325,12 +326,13 @@ export default function RegisterForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value.slice(0, LIMITS.password.max))}
               placeholder="Min. 8 caractères, lettre + chiffre"
-              className="w-full pl-9 pr-9 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
+              className="w-full pl-9 pr-12 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
             />
+            {/* CORRECTIF : cible tactile 44x44px */}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-400 hover:text-slate-600 transition-colors"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
               aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
             >
               {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -345,9 +347,9 @@ export default function RegisterForm() {
             type="checkbox"
             checked={charteAccepted}
             onChange={(e) => setCharteAccepted(e.target.checked)}
-            className="w-3.5 h-3.5 mt-0.5 rounded accent-[#0A4533]"
+            className="w-4 h-4 mt-0.5 rounded accent-[#0A4533]"
           />
-          <span className="text-xs text-slate-600">
+          <span className="text-xs text-slate-700">
             J&apos;accepte la{" "}
             <Link href="#" className="text-[#0A4533] font-semibold hover:underline">
               charte éthique citoyenne

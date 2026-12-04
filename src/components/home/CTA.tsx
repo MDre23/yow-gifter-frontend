@@ -1,6 +1,7 @@
 import Link from "next/link";
-import Image from "next/image"; // AJOUT ICI
+import Image from "next/image"; 
 import { Heart, FileUp, Compass, Check } from "lucide-react";
+import ChristmasDecorations from "./ChristmasDecorations"; // ⬅️ AJOUT DE L'IMPORT
 
 export default function CTA() {
   return (
@@ -13,12 +14,14 @@ export default function CTA() {
       <div aria-hidden="true" className="pointer-events-none absolute -top-32 -left-24 h-80 w-80 rounded-full bg-[#C8F366]/20 blur-3xl" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-32 -right-24 h-96 w-96 rounded-full bg-[#C8F366]/15 blur-3xl" />
 
+      {/* 🎄 Décorations de Noël (neige + boules de lumière) */}
+      <ChristmasDecorations /> {/* ⬅️ AJOUT DU COMPOSANT ICI */}
+
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
         
         {/* COLONNE IMAGE */}
         <div className="lg:col-span-4 flex justify-center lg:justify-end">
           <div className="relative w-full max-w-md aspect-[4/3]">
-            {/* REMPLACEMENT DE LA BALISE IMG */}
             <Image
               src="/images/img_chaine.png"
               alt="Chaîne de solidarité Yow Gifter"
