@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { CheckCircle2 } from "lucide-react";
 
 interface ConfirmModalProps {
   isOpen: boolean;
@@ -24,8 +25,8 @@ export default function ConfirmModal({
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-100 animate-in fade-in zoom-in-95">
-        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xl mx-auto mb-3 font-bold">
-          ✓
+        <div className="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto mb-3">
+          <CheckCircle2 className="w-6 h-6" />
         </div>
         <h3 className="text-lg font-bold text-slate-900 text-center">{title}</h3>
         <p className="text-xs text-slate-600 text-center mt-2 leading-relaxed">{description}</p>

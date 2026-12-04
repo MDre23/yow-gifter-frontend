@@ -1,4 +1,4 @@
-import Icon from "@/components/ui/Icon";
+import { Send } from "lucide-react";
 
 interface MessageInputProps {
   value: string;
@@ -32,9 +32,9 @@ export default function MessageInput({
         type="submit"
         disabled={disabled || !value.trim()}
         aria-label="Envoyer"
-        className="w-10 h-10 shrink-0 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 flex items-center justify-center transition-colors cursor-pointer"
+        className="w-10 h-10 shrink-0 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 flex items-center justify-center transition-colors cursor-pointer text-white"
       >
-        <Icon name="send-solid" className="w-4 h-4 invert" />
+        <Send className="w-4 h-4" />
       </button>
     </form>
   );

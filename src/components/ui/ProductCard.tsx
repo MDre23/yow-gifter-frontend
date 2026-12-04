@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { MapPin, Handshake } from 'lucide-react';
 import { Product } from '@/types';
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -21,7 +22,7 @@ export default function ProductCard({ product }: { product: Product }) {
             alt={product.imageAlt || product.title} 
           />
           <span className="absolute bottom-2 left-2 bg-white/90 backdrop-blur-xs text-slate-800 text-xs px-2.5 py-1 rounded-md flex items-center gap-1.5 shadow-xs">
-            <img src="/icons/map-marker-alt-solid.svg" alt="Localisation" className="w-3.5 h-3.5" />
+            <MapPin className="w-3.5 h-3.5 text-slate-500" />
             <span>{product.location}</span>
           </span>
         </div>
@@ -44,7 +45,7 @@ export default function ProductCard({ product }: { product: Product }) {
           href={`/dons/${product.id}`} 
           className="w-full text-xs py-2.5 rounded-xl transition-colors shadow-xs flex items-center justify-center gap-1.5 font-semibold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer"
         >
-          <img src="/icons/handshake-solid.svg" alt="Demander" className="w-4 h-4 filter invert" />
+          <Handshake className="w-4 h-4" />
           <span>Demander cet objet</span>
         </Link>
       </div>

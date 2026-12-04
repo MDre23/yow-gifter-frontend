@@ -1,3 +1,5 @@
+import { CheckCheck } from "lucide-react";
+
 interface MessageBubbleProps {
   text: string;
   timestamp: string;
@@ -30,19 +32,7 @@ export default function MessageBubble({
         <span className="float-right ml-3 mt-1.5 flex items-center gap-0.5 text-[10px] text-slate-400">
           {timestamp}
           {isMe && (
-            <svg
-              viewBox="0 0 24 24"
-              className="w-3.5 h-3.5 text-emerald-600"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M1 13l4 4L14 7" />
-              <path d="M9 14l3 3L21 7" />
-            </svg>
+            <CheckCheck className="w-3.5 h-3.5 text-emerald-600" />
           )}
         </span>
       </div>

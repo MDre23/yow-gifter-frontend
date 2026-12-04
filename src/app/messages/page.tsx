@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { CheckCircle2 } from "lucide-react"; 
 import AppHeader from "@/components/layout/AppHeader";
 import EmptyState from "@/components/ui/EmptyState";
-import Icon from "@/components/ui/Icon";
+
 import { authService } from "@/services/auth.service";
 import { conversationService, ConversationItem, MessageItem } from "@/services/conversation.service";
 import { donationService, formatImageUrl } from "@/services/donation.service";
@@ -261,7 +262,7 @@ export default function MessagesPage() {
               />
             ) : closedNotice ? (
               <EmptyState
-                icon={<Icon name="check-solid" className="w-6 h-6 opacity-70" />}
+                icon={<CheckCircle2 className="w-6 h-6 opacity-70 text-emerald-700" />}
                 title="Don remis avec succès"
                 description="La conversation a été clôturée. Merci d'avoir participé !"
                 actionLabel="Retour aux conversations"

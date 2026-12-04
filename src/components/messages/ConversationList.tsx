@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import SearchInput from "@/components/ui/SearchInput";
 import { matchesSearch } from "@/lib/chat";
 import type { Conversation } from "@/types";
@@ -33,19 +34,9 @@ export default function ConversationList({
           <Link
             href="/explorer"
             aria-label="Retour à Explorer les dons"
-            className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-emerald-600 active:bg-emerald-800 transition-colors"
+            className="lg:hidden w-9 h-9 rounded-full flex items-center justify-center hover:bg-emerald-600 active:bg-emerald-800 transition-colors text-slate-700 hover:text-white"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M19 12H5M12 19l-7-7 7-7" />
-            </svg>
+            <ArrowLeft className="w-5 h-5" />
           </Link>
           <h2 className="text-base font-bold flex-1 tracking-tight">{title}</h2>
         </div>
