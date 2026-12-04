@@ -17,7 +17,7 @@ export default function ProfileTabs({
   ];
 
   return (
-    <div role="tablist" className="inline-flex p-1 rounded-full bg-slate-100 mb-5">
+    <div role="tablist" className="inline-flex p-1 gap-1 rounded-full bg-white shadow-[0_6px_24px_rgba(15,23,42,0.05)] mb-5">
       {tabs.map((tab) => {
         const active = activeTab === tab.id;
         return (
@@ -27,12 +27,12 @@ export default function ProfileTabs({
             role="tab"
             aria-selected={active}
             onClick={() => onSelectTab(tab.id)}
-            className={`h-9 px-4 rounded-full text-sm font-medium transition-colors cursor-pointer ${
-              active ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"
+            className={`h-10 px-5 rounded-full text-sm font-medium transition-colors cursor-pointer ${
+              active ? "bg-[#004e3e] text-white" : "text-slate-500 hover:text-slate-800"
             }`}
           >
             {tab.label}
-            <span className={`ml-1.5 text-xs ${active ? "text-slate-500" : "text-slate-400"}`}>{tab.count}</span>
+            <span className={`ml-1.5 text-xs ${active ? "text-white/70" : "text-slate-400"}`}>{tab.count}</span>
           </button>
         );
       })}

@@ -31,7 +31,7 @@ export default function AvatarIdentityCard() {
   };
 
   return (
-    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 flex items-center gap-4">
+    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6 flex items-center gap-4">
       <div className="relative shrink-0">
         <div className="w-20 h-20 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400">
           {avatar ? (

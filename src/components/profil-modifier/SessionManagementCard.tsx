@@ -22,7 +22,7 @@ export default function SessionManagementCard() {
   };
 
   return (
-    <section className="bg-white rounded-3xl p-2 border border-slate-200/70">
+    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-2">
       <button
         type="button"
         onClick={handleLogout}

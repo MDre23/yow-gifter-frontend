@@ -17,7 +17,7 @@ export default function SantaHat({ className = "" }: { className?: string }) {
     <svg
       viewBox="0 0 32 28"
       aria-hidden="true"
-      className={`pointer-events-none absolute -top-2.5 -right-3 w-5 h-[18px] rotate-[20deg] ${className}`}
+      className={`pointer-events-none absolute -top-[13px] -right-[17px] w-8 h-7 rotate-[16deg] ${className}`}
     >
       <path d="M4 21C6 11 12 4 20 4c4 0 6.5 3 7.5 8l-3 1.5C23.5 10 21.5 9 19.5 9.5 15 10.5 13 15 12.5 21Z" fill="#d42c2c" />
       <path d="M20 4c4 0 6.5 3 7.5 8l-3 1.5C23.5 10 21.5 9 19.5 9.5Z" fill="#b51f1f" />

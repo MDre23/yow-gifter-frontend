@@ -32,7 +32,7 @@ export default function DonationCard({ item, priority = false }: DonationCardPro
 
   return (
     <Link href={`/dons/${item.id}`} className="group flex flex-col min-w-0">
-      <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-slate-100">
+      <div className="relative aspect-[4/5] overflow-hidden rounded-[22px] bg-slate-100">
         <Image
           src={item.images[0] || "/images/imgf_objets.png"}
           alt={item.title}
@@ -43,19 +43,19 @@ export default function DonationCard({ item, priority = false }: DonationCardPro
           className={`object-cover transition-transform duration-300 group-hover:scale-[1.03] ${isAvailable ? "" : "opacity-80"}`}
         />
         {!isAvailable && (
-          <span className={`absolute top-2 left-2 ${statusClass} text-[10px] font-semibold px-1.5 py-0.5 rounded shadow-sm`}>
+          <span className={`absolute top-2.5 left-2.5 ${statusClass} text-[11px] font-medium px-2.5 py-1 rounded-full shadow-sm`}>
             {DonationStatusLabels[item.status] || item.status}
             {item.status === "RESERVED" && item.queueCount ? ` · ${item.queueCount}` : ""}
           </span>
         )}
-        <span className="absolute bottom-2 left-2 bg-white/90 text-slate-700 text-[10px] font-medium px-1.5 py-0.5 rounded">
+        <span className="absolute bottom-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-slate-800 text-[11px] font-medium px-2.5 py-1 rounded-full">
           {ConditionLabels[item.condition] || item.condition}
         </span>
       </div>
 
-      <div className="pt-2 space-y-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 truncate">{item.category}</p>
-        <h3 className="text-sm text-slate-900 leading-snug truncate group-hover:underline underline-offset-2">{item.title}</h3>
+      <div className="pt-2.5 px-0.5 space-y-0.5">
+        <h3 className="text-sm font-semibold text-slate-900 leading-snug truncate">{item.title}</h3>
+        <p className="text-xs text-slate-500 truncate">{item.category}</p>
         <p className="text-xs text-slate-500 truncate">
           {item.neighborhood}
           {item.createdAt ? ` · ${formatRelativeDate(item.createdAt)}` : ""}

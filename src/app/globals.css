@@ -64,7 +64,7 @@ body {
   }
 }
 :root {
-  --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom));
+  --mobile-nav-h: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 48rem) {

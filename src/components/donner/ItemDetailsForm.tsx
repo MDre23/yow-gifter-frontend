@@ -27,11 +27,11 @@ export default function ItemDetailsForm({
   onChangeDescription,
 }: ItemDetailsFormProps) {
   const field =
-    "w-full h-11 px-4 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15 transition-colors";
+    "w-full h-11 px-4 rounded-2xl bg-[#f4f6f5] border border-transparent text-sm text-slate-900 focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15 transition-colors";
   const label = "block text-sm font-medium text-slate-700 mb-1.5";
 
   return (
-    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70 space-y-4">
+    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6 space-y-4">
       <h2 className="text-base font-semibold text-slate-900">Détails</h2>
 
       <div>
@@ -84,12 +84,12 @@ export default function ItemDetailsForm({
 
       <div>
         <span className={label}>Quantité</span>
-        <div className="inline-flex items-center h-11 rounded-full border border-slate-200 bg-slate-50">
-          <button type="button" aria-label="Diminuer" onClick={() => onChangeQuantity(Math.max(1, quantity - 1))} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 cursor-pointer">
+        <div className="inline-flex items-center h-11 rounded-full bg-[#f4f6f5]">
+          <button type="button" aria-label="Diminuer" onClick={() => onChangeQuantity(Math.max(1, quantity - 1))} className="w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm text-[#004e3e] hover:bg-[#e6f0ee] cursor-pointer">
             <Minus className="w-4 h-4" />
           </button>
           <span className="w-8 text-center text-sm font-medium text-slate-900">{quantity}</span>
-          <button type="button" aria-label="Augmenter" onClick={() => onChangeQuantity(quantity + 1)} className="w-11 h-11 flex items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 cursor-pointer">
+          <button type="button" aria-label="Augmenter" onClick={() => onChangeQuantity(quantity + 1)} className="w-11 h-11 flex items-center justify-center rounded-full bg-white shadow-sm text-[#004e3e] hover:bg-[#e6f0ee] cursor-pointer">
             <Plus className="w-4 h-4" />
           </button>
         </div>

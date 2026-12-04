@@ -180,7 +180,7 @@ export default function DonnerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[#f4f6f5] flex flex-col">
       <AppHeader />
 
       <main className="flex-1 pt-20 sm:pt-24 pb-10">
@@ -230,14 +230,14 @@ export default function DonnerPage() {
               <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <Link
                   href="/explorer"
-                  className="inline-flex items-center justify-center h-11 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors"
+                  className="inline-flex items-center justify-center h-12 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors"
                 >
                   Annuler
                 </Link>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="h-11 px-7 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60"
+                  className="h-12 px-8 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60"
                 >
                   {loading ? "Publication…" : "Publier"}
                 </button>

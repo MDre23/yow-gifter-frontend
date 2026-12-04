@@ -57,11 +57,11 @@ export default function PersonalInfoForm() {
   };
 
   const input =
-    "w-full h-11 px-4 rounded-xl bg-slate-50 text-slate-900 text-sm border border-slate-200 focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15 transition-colors";
+    "w-full h-11 px-4 rounded-2xl bg-[#f4f6f5] text-slate-900 text-sm border border-transparent focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15 transition-colors";
   const label = "block text-sm font-medium text-slate-700 mb-1.5";
 
   return (
-    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70">
+    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6">
       <h2 className="text-base font-semibold text-slate-900 mb-5">Informations</h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -113,10 +113,10 @@ export default function PersonalInfoForm() {
         )}
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
-          <button type="button" onClick={() => router.push("/profil")} className="h-11 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+          <button type="button" onClick={() => router.push("/profil")} className="h-12 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
             Annuler
           </button>
-          <button type="submit" disabled={loading} className="h-11 px-6 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60">
+          <button type="submit" disabled={loading} className="h-12 px-7 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60">
             {loading ? "Enregistrement…" : "Enregistrer"}
           </button>
         </div>

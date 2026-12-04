@@ -21,7 +21,7 @@ export default function EmptyState({
   secondaryHref,
 }: EmptyStateProps) {
   return (
-    <div className="flex-1 flex flex-col items-center justify-center text-center p-8 gap-2 bg-slate-50">
+    <div className="flex-1 flex flex-col items-center justify-center text-center p-8 gap-2 bg-[#f4f6f5]">
       {icon && (
         <div className="w-14 h-14 rounded-full bg-white border border-slate-200/70 flex items-center justify-center">{icon}</div>
       )}

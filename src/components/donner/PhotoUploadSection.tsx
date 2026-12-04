@@ -22,7 +22,7 @@ export default function PhotoUploadSection({
   onDismissAlert,
 }: PhotoUploadSectionProps) {
   return (
-    <section className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/70">
+    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6">
       <div className="flex items-baseline justify-between mb-4">
         <h2 className="text-base font-semibold text-slate-900">Photos</h2>
         <span className="text-xs text-slate-400">{images.length}/{MAX_PHOTOS}</span>
@@ -51,14 +51,14 @@ export default function PhotoUploadSection({
           ) : i === images.length ? (
             <label
               key={i}
-              className="aspect-square rounded-2xl border-2 border-dashed border-slate-200 hover:border-[#004e3e]/40 hover:bg-slate-50 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors text-slate-500"
+              className="aspect-square rounded-2xl bg-[#f4f6f5] border-2 border-dashed border-slate-300/70 hover:border-[#004e3e]/40 flex flex-col items-center justify-center gap-2 cursor-pointer transition-colors text-slate-500"
             >
               <ImagePlus className="w-6 h-6" />
               <span className="text-sm font-medium">Ajouter</span>
               <input type="file" accept="image/*" className="hidden" onChange={onAddImage} />
             </label>
           ) : (
-            <div key={i} className="aspect-square rounded-2xl border-2 border-dashed border-slate-100" />
+            <div key={i} className="aspect-square rounded-2xl bg-[#f8f9f9] border-2 border-dashed border-slate-200/60" />
           )
         )}
       </div>
