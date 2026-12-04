@@ -34,9 +34,9 @@ export default function DonationGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {items.map((item) => (
-        <DonationCard key={item.id} item={item} />
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8">
+      {items.map((item, index) => (
+        <DonationCard key={item.id} item={item} priority={index < 4} />
       ))}
     </div>
   );

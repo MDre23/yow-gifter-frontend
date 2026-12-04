@@ -55,8 +55,8 @@ export default function AppHeader() {
         
         {/* Logo */}
         <Link href="/explorer" className="flex items-center gap-2 shrink-0">
-          <img src="/images/logo.png" alt="Logo Yow Gifter" className="h-8 w-auto object-contain" />
-          <span className="font-semibold text-[#004e3e] text-lg tracking-tight hidden sm:inline">Yow Gifter</span>
+          <img src="/images/logo.png" alt="Logo Yow Gifter" width={32} height={32} className="h-8 w-8 object-contain" />
+          <span className="font-semibold text-[#004e3e] text-lg tracking-tight">Yow Gifter</span>
         </Link>
 
         {/* Barre de recherche centrale (plus courte, discrète) */}
@@ -93,26 +93,26 @@ export default function AppHeader() {
 
           <div className="w-px h-6 bg-slate-200 mx-2 hidden xl:block"></div>
 
-          <Link href="/donner" className="h-9 px-4 rounded-lg bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium text-sm transition-all flex items-center gap-2 shadow-sm">
+          <Link href="/donner" className="hidden md:flex h-9 px-4 rounded-lg bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium text-sm transition-all items-center gap-2 shadow-sm">
             <PlusCircle className="w-4 h-4" />
-            <span className="hidden sm:inline">Donner</span>
+            <span>Donner</span>
           </Link>
 
-          <Link href="/profil/modifier" className="flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity">
+          <Link href="/profil/modifier" className="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity">
             <div className="w-8 h-8 rounded-full bg-[#eaf6f4] border border-[#004e3e]/20 flex items-center justify-center text-[#004e3e] font-bold text-xs">
               {currentUser.name ? currentUser.name.slice(0, 2).toUpperCase() : "YG"}
             </div>
           </Link>
 
-          <button onClick={() => setIsOpen(!isOpen)} className="xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 ml-1">
+          <button onClick={() => setIsOpen(!isOpen)} aria-label="Menu" className="hidden md:block xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 ml-1">
             {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Menu Mobile (inchangé mais nettoyé) */}
+      {/* Menu tablette (sur mobile, la MobileBottomNav prend le relais) */}
       {isOpen && (
-        <div className="xl:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
+        <div className="hidden md:block xl:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
            <Link href="/explorer" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"><Compass className="w-4 h-4 text-slate-400"/> Explorer</Link>
            <Link href="/profil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"><ClipboardList className="w-4 h-4 text-slate-400"/> Mes demandes</Link>
            <Link href="/messages" onClick={() => setIsOpen(false)} className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"><div className="flex items-center gap-3"><MessageSquare className="w-4 h-4 text-slate-400"/> Messages</div>{unreadCount > 0 && <span className="px-1.5 py-0.5 rounded-md bg-[#006a6a] text-white text-[10px] font-bold">{unreadCount}</span>}</Link>

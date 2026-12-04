@@ -3,14 +3,17 @@
 import { useState, useMemo } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import { Donation } from "@/types";
-import { ExplorerBanner, CategoryPills, FilterBar, DonationGrid } from "@/components/explorer";
+import { ExplorerBanner, CategoryPills, FilterBar, DonationGrid, Pagination } from "@/components/explorer";
 
 interface ExplorerClientProps {
   initialDonations: Donation[];
   initialError: string | null;
+  currentPage: number;
+  totalPages: number;
+  totalElements: number;
 }
 
-export default function ExplorerClient({ initialDonations, initialError }: ExplorerClientProps) {
+export default function ExplorerClient({ initialDonations, initialError, currentPage, totalPages, totalElements }: ExplorerClientProps) {
   const [donations] = useState<Donation[]>(initialDonations);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("Tous");
@@ -51,7 +54,7 @@ export default function ExplorerClient({ initialDonations, initialError }: Explo
       {/* EN-TÊTE DE PAGE (Sans le gros bloc) */}
       <div className="pt-2 pb-6">
         <ExplorerBanner searchQuery={searchQuery} onChangeSearch={setSearchQuery} />
-        <CategoryPills selectedCategory={selectedCategory} totalCount={donations.length} onSelectCategory={setSelectedCategory} />
+        <CategoryPills selectedCategory={selectedCategory} totalCount={totalElements} onSelectCategory={setSelectedCategory} />
       </div>
 
       {/* BARRE DE FILTRES (Fine, sticky, sans lourdeur) */}
@@ -96,6 +99,8 @@ export default function ExplorerClient({ initialDonations, initialError }: Explo
 
       {/* GRILLE DE DONS */}
       <DonationGrid items={filteredDonations} onResetFilters={handleResetFilters} />
+
+      <Pagination currentPage={currentPage} totalPages={totalPages} basePath="/explorer" />
     </div>
   );
 }

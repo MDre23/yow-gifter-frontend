@@ -11,7 +11,9 @@ export default function AuthHeader() {
           <img
             src="/images/logo.png"
             alt="Logo Yow Gifter"
-            className="h-8 w-auto object-contain transition-transform duration-200 group-hover:scale-105 bg-white/95 rounded-lg p-1"
+            width={32}
+            height={32}
+            className="h-8 w-8 object-contain transition-transform duration-200 group-hover:scale-105 bg-white/95 rounded-lg p-1"
           />
           <span className="font-bold text-white text-lg tracking-tight group-hover:text-[#E7F3EF] transition-colors">
             Yow Gifter

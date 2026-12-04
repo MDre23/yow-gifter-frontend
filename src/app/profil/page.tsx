@@ -24,12 +24,15 @@ export default function ProfilPage() {
 
   useEffect(() => {
     async function loadProfileData() {
-      try {
-        const me = await authService.getMe();
-        if (me) {
-          setProfile(me);
-        }
-      } catch {
+      const [meResult, reqsResult, donsResult] = await Promise.allSettled([
+        authService.getMe(),
+        requestService.getMyRequests(),
+        donationService.getMyDonations(),
+      ]);
+
+      if (meResult.status === "fulfilled" && meResult.value) {
+        setProfile(meResult.value);
+      } else {
         if (typeof window !== "undefined") {
           const storedName = localStorage.getItem("yg_username") || "Mon Compte";
           const storedEmail = localStorage.getItem("yg_user_email") || "";
@@ -47,8 +50,8 @@ export default function ProfilPage() {
         }
       }
 
-      try {
-        const reqs = await requestService.getMyRequests();
+      if (reqsResult.status === "fulfilled") {
+        const reqs = reqsResult.value;
         if (reqs && reqs.length > 0) {
           const mapped: RequestItem[] = reqs.map((r: ApiRequestItem) => ({
             id: String(r.id),
@@ -63,12 +66,10 @@ export default function ProfilPage() {
           }));
           setMyRequests(mapped);
         }
-      } catch {
-        // Pas de requêtes actives
       }
 
-      try {
-        const dons = await donationService.getMyDonations();
+      if (donsResult.status === "fulfilled") {
+        const dons = donsResult.value;
         if (dons && Array.isArray(dons)) {
           const mappedDons: Donation[] = dons.map((item) => ({
             id: String(item.id),
@@ -92,11 +93,9 @@ export default function ProfilPage() {
           }));
           setMyDonations(mappedDons);
         }
-      } catch {
-        // Pas de dons créés
-      } finally {
-        setLoading(false);
       }
+
+      setLoading(false);
     }
 
     loadProfileData();

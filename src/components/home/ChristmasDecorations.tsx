@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState, useEffect } from "react";
-import Snowfall from "react-snowfall";
+import dynamic from "next/dynamic";
+
+const Snowfall = dynamic(() => import("react-snowfall"), { ssr: false });
 
 export default function ChristmasDecorations() {
   // 🎄 Affiché du 1er décembre au 1er janvier inclus
@@ -26,8 +28,8 @@ export default function ChristmasDecorations() {
         // 📟 Tablette : densité intermédiaire
         setSnowflakeCount(180);
       } else {
-        // 📱 Mobile : densité actuelle (optimisée pour les performances)
-        setSnowflakeCount(115);
+        // 📱 Mobile : densité réduite pour préserver les performances
+        setSnowflakeCount(60);
       }
     };
 
@@ -41,6 +43,7 @@ export default function ChristmasDecorations() {
 
   useEffect(() => {
     if (!isChristmasTime) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const imageUrls = [
       "/images/snowflakes/flocon-1.svg",
@@ -78,10 +81,20 @@ export default function ChristmasDecorations() {
       }
     };
 
-    Promise.all(imageUrls.map(makeWhiteSvg)).then((loadedImages) => {
-      const valid = loadedImages.filter((img): img is HTMLImageElement => img !== null);
-      setSnowImages(valid);
-    });
+    // ⏳ La neige démarre une fois la page chargée pour ne pas retarder l'affichage
+    let cancelled = false;
+    const start = () => {
+      Promise.all(imageUrls.map(makeWhiteSvg)).then((loadedImages) => {
+        if (cancelled) return;
+        const valid = loadedImages.filter((img): img is HTMLImageElement => img !== null);
+        setSnowImages(valid);
+      });
+    };
+    const timer = window.setTimeout(start, 2500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [isChristmasTime]);
 
   // ✨ Boules de lumière rouges et jaunes 

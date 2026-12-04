@@ -63,3 +63,12 @@ body {
     transform: translateY(-8px) scale(1.15);
   }
 }
+:root {
+  --mobile-nav-h: calc(4rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --mobile-nav-h: 0px;
+  }
+}

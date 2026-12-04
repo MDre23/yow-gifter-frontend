@@ -22,6 +22,8 @@ export interface AuthResponse {
   user: UserProfile;
 }
 
+let pendingMe: Promise<UserProfile> | null = null;
+
 export const authService = {
   async login(email: string, password: string): Promise<AuthResponse> {
     const data = await apiRequest<AuthResponse>("/auth/login", {
@@ -63,8 +65,14 @@ export const authService = {
     return data;
   },
 
-  async getMe(): Promise<UserProfile> {
-    return apiRequest<UserProfile>("/auth/me");
+  // Mutualise les appels simultanés (AppHeader + page) en une seule requête
+  getMe(): Promise<UserProfile> {
+    if (!pendingMe) {
+      pendingMe = apiRequest<UserProfile>("/auth/me").finally(() => {
+        pendingMe = null;
+      });
+    }
+    return pendingMe;
   },
 
   //  NOUVELLE FONCTION ICI

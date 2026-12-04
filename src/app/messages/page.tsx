@@ -207,7 +207,7 @@ export default function MessagesPage() {
   };
 
   return (
-    <div className="h-dvh flex flex-col overflow-hidden bg-slate-100">
+    <div className="h-[calc(100dvh-var(--mobile-nav-h))] lg:h-dvh flex flex-col overflow-hidden bg-slate-100">
       {/* Header uniquement sur PC */}
       <div className="hidden lg:block shrink-0">
         <AppHeader />

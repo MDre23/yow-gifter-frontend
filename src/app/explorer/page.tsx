@@ -5,13 +5,19 @@ import { donationService } from "@/services/donation.service";
 import { Donation, CategoryType, ConditionType, DonationStatus } from "@/types";
 import ExplorerClient from "@/app/explorer/ExplorerClient";
 
-async function ExplorerData() {
+const PAGE_SIZE = 20;
+
+async function ExplorerData({ page }: { page: number }) {
   let initialDonations: Donation[] = [];
   let loadError: string | null = null;
+  let totalPages = 1;
+  let totalElements = 0;
 
   try {
-    const response = await donationService.getDonations({ size: 50 });
+    const response = await donationService.getDonations({ page: page - 1, size: PAGE_SIZE });
     if (response && response.content) {
+      totalPages = response.totalPages || 1;
+      totalElements = response.totalElements ?? response.content.length;
       initialDonations = response.content.map((item) => ({
         id: String(item.id),
         title: item.title,
@@ -37,19 +43,28 @@ async function ExplorerData() {
     loadError = error instanceof Error ? error.message : "Impossible de charger les dons.";
   }
 
-  return <ExplorerClient initialDonations={initialDonations} initialError={loadError} />;
+  return (
+    <ExplorerClient
+      initialDonations={initialDonations}
+      initialError={loadError}
+      currentPage={page}
+      totalPages={totalPages}
+      totalElements={totalElements}
+    />
+  );
 }
 
-export default function ExplorerPage() {
+export default async function ExplorerPage({ searchParams }: { searchParams: Promise<{ page?: string }> }) {
+  const { page: pageParam } = await searchParams;
+  const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
+
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
       <AppHeader />
-      <main className="flex-1 pt-24 pb-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8">
-          <Suspense fallback={<div className="text-sm text-slate-500">Chargement...</div>}>
-            <ExplorerData />
-          </Suspense>
-        </div>
+      <main className="flex-1 pt-20 sm:pt-24 pb-10 sm:pb-16">
+        <Suspense key={page} fallback={<div className="max-w-7xl mx-auto px-4 text-sm text-slate-500">Chargement...</div>}>
+          <ExplorerData page={page} />
+        </Suspense>
       </main>
       <Footer />
     </div>
