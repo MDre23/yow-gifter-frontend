@@ -3,7 +3,6 @@ import Footer from "@/components/layout/Footer";
 import {
   EditProfileHeader,
   AvatarIdentityCard,
-  BiometricScanCard,
   PersonalInfoForm,
   SecurityPrivacyCard,
   SessionManagementCard,
@@ -21,10 +20,9 @@ export default function ModifierProfilPage() {
           {/* Grille Asymétrique 5 colonnes / 7 colonnes */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
-            {/* Colonne Gauche : Avatar & Vérification biométrique (5 cols) */}
+            {/* Colonne Gauche : Avatar (5 cols) */}
             <div className="lg:col-span-5 flex flex-col gap-6">
               <AvatarIdentityCard />
-              <BiometricScanCard />
             </div>
 
             {/* Colonne Droite : Formulaire & Confidentialité (7 cols) */}

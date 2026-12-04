@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { IdCard, User, Cake, MapPin, ChevronDown, Check, Save } from "lucide-react";
 import { authService } from "@/services/auth.service";
 
 export default function PersonalInfoForm() {
@@ -38,13 +39,12 @@ export default function PersonalInfoForm() {
     setLoading(true);
 
     try {
-      // 🛠️ Appel réel à ton API Spring Boot
       await authService.updateProfile({
         firstName,
         lastName,
         age,
         bio,
-        neighborhood: location.split('-')[1] || "Melen" // Extrait "melen" de "yaounde-melen"
+        neighborhood: location.split('-')[1] || "Melen"
       });
       
       setSaved(true);
@@ -60,8 +60,8 @@ export default function PersonalInfoForm() {
     <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs">
       <div className="flex items-center justify-between pb-4 mb-6 border-b border-slate-100">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center">
-            <img src="/icons/address-card-solid.svg" alt="" className="w-4 h-4 opacity-75" />
+          <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-800">
+            <IdCard className="w-4 h-4 opacity-75" />
           </div>
           <h3 className="text-base font-bold text-slate-900">Informations personnelles</h3>
         </div>
@@ -77,7 +77,7 @@ export default function PersonalInfoForm() {
               <span className="text-emerald-700 text-[11px] font-bold">Visible par tous</span>
             </label>
             <div className="relative flex items-center">
-              <img src="/icons/user-solid.svg" alt="" className="absolute left-3.5 w-4 h-4 opacity-40 pointer-events-none" />
+              <User className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
               <input type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} placeholder="Votre prénom" className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30" />
             </div>
           </div>
@@ -87,7 +87,7 @@ export default function PersonalInfoForm() {
               <span className="text-slate-400 text-[11px]">Masqué au public</span>
             </label>
             <div className="relative flex items-center">
-              <img src="/icons/address-card-solid.svg" alt="" className="absolute left-3.5 w-4 h-4 opacity-40 pointer-events-none" />
+              <IdCard className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
               <input type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} placeholder="Votre nom de famille" className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30" />
             </div>
           </div>
@@ -101,7 +101,7 @@ export default function PersonalInfoForm() {
               <span className="text-slate-400 text-[11px]">Confiance</span>
             </label>
             <div className="relative flex items-center">
-              <img src="/icons/birthday-cake-solid.svg" alt="" className="absolute left-3.5 w-4 h-4 opacity-40 pointer-events-none" />
+              <Cake className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
               <input type="number" min={16} max={100} value={age} onChange={(e) => setAge(parseInt(e.target.value) || 18)} className="w-full h-11 pl-10 pr-4 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30" />
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function PersonalInfoForm() {
               <span className="text-emerald-700 text-[11px] font-bold">Périmètre dons</span>
             </label>
             <div className="relative flex items-center">
-              <img src="/icons/map-marker-alt-solid.svg" alt="" className="absolute left-3.5 w-4 h-4 opacity-40 pointer-events-none" />
+              <MapPin className="absolute left-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
               <select value={location} onChange={(e) => setLocation(e.target.value)} className="w-full h-11 pl-10 pr-8 rounded-xl bg-slate-50 text-slate-900 text-xs font-medium border border-slate-200 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#004e3e]/30 appearance-none cursor-pointer">
                 <option value="yaounde-melen">Yaoundé - Melen / Campus UY1</option>
                 <option value="yaounde-polytech">Yaoundé - ENSPY / Ngoa-Ekellé</option>
@@ -120,7 +120,7 @@ export default function PersonalInfoForm() {
                 <option value="yaounde-omnisport">Yaoundé - Omnisports</option>
                 <option value="autre">Autre secteur au Cameroun</option>
               </select>
-              <img src="/icons/chevron-down-solid.svg" alt="" className="absolute right-3.5 w-3 h-3 opacity-40 pointer-events-none" />
+              <ChevronDown className="absolute right-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
             </div>
           </div>
         </div>
@@ -136,7 +136,7 @@ export default function PersonalInfoForm() {
 
         {saved && (
           <div className="p-3.5 rounded-xl bg-[#a3f2d8] text-[#004e3e] flex items-center gap-2 animate-in fade-in text-xs font-bold shadow-xs">
-            <img src="/icons/check-solid.svg" alt="" className="w-3.5 h-3.5 opacity-80" />
+            <Check className="w-4 h-4 opacity-80" />
             <span>Modifications de profil enregistrées avec succès !</span>
           </div>
         )}
@@ -144,7 +144,7 @@ export default function PersonalInfoForm() {
         <div className="flex flex-col sm:flex-row items-center justify-end gap-3 pt-2">
           <button type="button" onClick={() => router.push("/profil")} className="w-full sm:w-auto h-11 px-6 rounded-full text-slate-700 text-xs font-semibold hover:bg-slate-100 transition-colors cursor-pointer">Annuler</button>
           <button type="submit" disabled={loading} className="w-full sm:w-auto h-11 px-6 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-xs font-bold transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer active:scale-95">
-            <img src="/icons/save-solid.svg" alt="" className="w-3.5 h-3.5 filter invert" />
+            <Save className="w-4 h-4" />
             <span>{loading ? "Enregistrement..." : "Enregistrer les modifications"}</span>
           </button>
         </div>

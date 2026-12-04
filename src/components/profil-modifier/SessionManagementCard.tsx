@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { LogOut } from "lucide-react";
 
 export default function SessionManagementCard() {
   const router = useRouter();
@@ -34,11 +35,7 @@ export default function SessionManagementCard() {
           onClick={handleLogout}
           className="h-11 px-5 rounded-full bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800 transition-all font-semibold text-xs flex items-center gap-2.5 cursor-pointer border border-red-200/60"
         >
-          <img
-            src="/icons/sign-out-alt-solid.svg"
-            alt=""
-            className="w-4 h-4 opacity-75"
-          />
+          <LogOut className="w-4 h-4 opacity-75" />
           <span>Se déconnecter de la session</span>
         </button>
 

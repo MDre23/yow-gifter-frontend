@@ -1,12 +1,10 @@
+import { Shield, EyeOff, Handshake } from "lucide-react";
+
 export default function SecurityPrivacyCard() {
   return (
     <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs flex items-start gap-4">
-      <div className="w-12 h-12 rounded-xl bg-[#eaf6f4] flex items-center justify-center shrink-0">
-        <img
-          src="/icons/shield-alt-solid.svg"
-          alt=""
-          className="w-6 h-6 opacity-85"
-        />
+      <div className="w-12 h-12 rounded-xl bg-[#eaf6f4] flex items-center justify-center shrink-0 text-emerald-800">
+        <Shield className="w-6 h-6 opacity-85" />
       </div>
       <div className="space-y-2">
         <h4 className="text-base font-bold text-slate-900">
@@ -17,19 +15,11 @@ export default function SecurityPrivacyCard() {
         </p>
         <div className="pt-1 flex flex-wrap items-center gap-5 text-xs font-semibold text-emerald-800">
           <span className="flex items-center gap-2">
-            <img
-              src="/icons/eye-slash-solid.svg"
-              alt=""
-              className="w-4 h-4 opacity-75"
-            />
+            <EyeOff className="w-4 h-4 opacity-75" />
             <span>Aucune publicité ciblée</span>
           </span>
           <span className="flex items-center gap-2">
-            <img
-              src="/icons/handshake-solid.svg"
-              alt=""
-              className="w-4 h-4 opacity-75"
-            />
+            <Handshake className="w-4 h-4 opacity-75" />
             <span>Zéro donnée vendue</span>
           </span>
         </div>
