@@ -2,6 +2,7 @@ import { apiRequest } from "./api";
 
 export type NotificationType =
   | "NEW_REQUEST"
+  | "NEW_MESSAGE" // <-- Ajouté ici
   | "PRIORITY_GRANTED"
   | "PRIORITY_EXPIRED"
   | "APPOINTMENT_SCHEDULED"

@@ -23,6 +23,8 @@ import { pushService } from "@/services/push.service";
 
 interface NotificationContextValue {
   count: number;
+  unreadMessages: number;
+  unreadAppointments: number;
   items: NotificationItem[];
   permission: BrowserNotificationPermission;
   isLoading: boolean;
@@ -38,6 +40,8 @@ const MAX_ITEMS = 30;
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [count, setCount] = useState(0);
+  const [unreadMessages, setUnreadMessages] = useState(0);
+  const [unreadAppointments, setUnreadAppointments] = useState(0);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [permission, setPermission] = useState<BrowserNotificationPermission>("default");
   const [isLoading, setIsLoading] = useState(false);
@@ -49,13 +53,20 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     permissionRef.current = getPermission();
   }, []);
 
+  const updateCounts = (list: NotificationItem[]) => {
+    const unreadList = list.filter((n) => !n.isRead);
+    setCount(unreadList.length);
+    setUnreadMessages(unreadList.filter((n) => n.type === "NEW_MESSAGE").length);
+    setUnreadAppointments(unreadList.filter((n) => n.type.startsWith("APPOINTMENT_")).length);
+  };
+
   const refresh = useCallback(async () => {
     if (typeof window === "undefined" || !localStorage.getItem("yg_jwt")) return;
     setIsLoading(true);
     try {
       const list = await notificationService.getMine();
       setItems(list.slice(0, MAX_ITEMS));
-      setCount(list.filter((n) => !n.isRead).length);
+      updateCounts(list);
     } catch {
       // silencieux
     } finally {
@@ -66,11 +77,16 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const handleIncoming = useCallback((incoming: NotificationItem) => {
     setItems((prev) => {
       if (prev.some((n) => n.id === incoming.id)) return prev;
-      return [incoming, ...prev].slice(0, MAX_ITEMS);
+      const newList = [incoming, ...prev].slice(0, MAX_ITEMS);
+      
+      if (!incoming.isRead) {
+        setCount((c) => c + 1);
+        if (incoming.type === "NEW_MESSAGE") setUnreadMessages((c) => c + 1);
+        if (incoming.type.startsWith("APPOINTMENT_")) setUnreadAppointments((c) => c + 1);
+      }
+      return newList;
     });
-    if (!incoming.isRead) {
-      setCount((c) => c + 1);
-    }
+
     if (permissionRef.current === "granted") {
       void showBrowserNotification(incoming.title, {
         body: incoming.body ?? undefined,
@@ -106,6 +122,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     try {
       await notificationService.markAllRead();
       setCount(0);
+      setUnreadMessages(0);
+      setUnreadAppointments(0);
       setItems((prev) => prev.map((n) => ({ ...n, isRead: true })));
     } catch {}
   }, [count]);
@@ -118,7 +136,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     if (result === "granted") {
       await pushService.subscribe();
     }
-    
     return result;
   }, []);
 
@@ -126,6 +143,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     <NotificationContext.Provider
       value={{
         count,
+        unreadMessages,
+        unreadAppointments,
         items,
         permission,
         isLoading,
