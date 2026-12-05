@@ -103,7 +103,7 @@ export default function ProfilPage() {
   }, []);
 
   const displayName = profile
-    ? `${profile.firstName} ${profile.lastName ? profile.lastName : ""}`.trim()
+    ? (profile.firstName ? `${profile.firstName} ${profile.lastName || ""}`.trim() : profile.username)
     : "Mon profil";
 
   const empty = (text: string, href: string, cta: string) => (

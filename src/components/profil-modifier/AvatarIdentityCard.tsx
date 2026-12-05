@@ -14,7 +14,7 @@ export default function AvatarIdentityCard() {
       .getMe()
       .then((me) => {
         if (!me) return;
-        setUserName(`${me.firstName} ${me.lastName || ""}`.trim());
+        setUserName(me.firstName ? `${me.firstName} ${me.lastName || ""}`.trim() : me.username);
         setEmail(me.email);
         if (me.avatarUrl) setAvatar(me.avatarUrl);
       })

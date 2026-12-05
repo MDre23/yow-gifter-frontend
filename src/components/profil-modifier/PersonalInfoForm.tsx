@@ -7,6 +7,7 @@ import { authService } from "@/services/auth.service";
 
 export default function PersonalInfoForm() {
   const router = useRouter();
+  const [username, setUsername] = useState("");
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [age, setAge] = useState<number>(22);
@@ -19,6 +20,7 @@ export default function PersonalInfoForm() {
     if (typeof window !== "undefined") {
       authService.getMe().then((me) => {
         if (me) {
+          if (me.username) setUsername(me.username);
           if (me.firstName) setFirstName(me.firstName);
           if (me.lastName) setLastName(me.lastName);
           if (me.age) setAge(me.age);
@@ -40,6 +42,7 @@ export default function PersonalInfoForm() {
 
     try {
       await authService.updateProfile({
+        username,
         firstName,
         lastName,
         age,
@@ -65,14 +68,19 @@ export default function PersonalInfoForm() {
       <h2 className="text-base font-semibold text-slate-900 mb-5">Informations</h2>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label htmlFor="pf-username" className={label}>Nom d&apos;utilisateur / Association</label>
+          <input id="pf-username" type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className={input} />
+        </div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label htmlFor="pf-first" className={label}>Prénom</label>
-            <input id="pf-first" type="text" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} />
+            <label htmlFor="pf-first" className={label}>Prénom (optionnel)</label>
+            <input id="pf-first" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} />
           </div>
           <div>
-            <label htmlFor="pf-last" className={label}>Nom</label>
-            <input id="pf-last" type="text" required value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} />
+            <label htmlFor="pf-last" className={label}>Nom (optionnel)</label>
+            <input id="pf-last" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} />
           </div>
         </div>
 

@@ -1,20 +1,20 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { CheckCircle2 } from "lucide-react"; 
+import { CheckCircle2 } from "lucide-react";
 import AppHeader from "@/components/layout/AppHeader";
 import EmptyState from "@/components/ui/EmptyState";
 
 import { authService } from "@/services/auth.service";
 import { conversationService, ConversationItem, MessageItem } from "@/services/conversation.service";
 import { donationService, formatImageUrl } from "@/services/donation.service";
+import { appointmentService, type AppointmentItem } from "@/services/appointment.service";
 import type { ChatMessage, Conversation } from "@/types";
 import { ConversationList, ConversationView } from "@/components/messages";
 
-type Appointment = NonNullable<Conversation["appointment"]>;
-
 export default function MessagesPage() {
   const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [appointmentsByConv, setAppointmentsByConv] = useState<Record<string, AppointmentItem>>({});
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [closedNotice, setClosedNotice] = useState(false);
   const [currentUserId, setCurrentUserId] = useState<string>("usr-current");
@@ -33,21 +33,33 @@ export default function MessagesPage() {
           minute: "2-digit",
         }),
         isSystem: m.content.startsWith("Rendez-vous convenu"),
+        isDelivered: m.isDelivered,
+        isRead: m.isRead,
       })),
     []
   );
 
-  // Chargement des conversations réelles depuis le backend
   useEffect(() => {
-    async function loadConversations() {
+    async function loadData() {
       try {
-        const [meResult, convResult] = await Promise.allSettled([
+        const [meResult, convResult, apptResult] = await Promise.allSettled([
           authService.getMe(),
           conversationService.getMyConversations(),
+          appointmentService.getMine(),
         ]);
+
         if (meResult.status === "fulfilled" && meResult.value?.id) {
           setCurrentUserId(String(meResult.value.id));
         }
+
+        if (apptResult.status === "fulfilled" && Array.isArray(apptResult.value)) {
+          const map: Record<string, AppointmentItem> = {};
+          for (const a of apptResult.value) {
+            map[String(a.conversationId)] = a;
+          }
+          setAppointmentsByConv(map);
+        }
+
         const convList = convResult.status === "fulfilled" ? convResult.value : [];
         if (convList && Array.isArray(convList) && convList.length > 0) {
           const mapped: Conversation[] = convList.map((item: ConversationItem) => {
@@ -63,18 +75,16 @@ export default function MessagesPage() {
               beneficiaryName: item.beneficiaryName || item.contact.firstName || item.contact.username,
               status: item.donationStatus === "GIVEN" ? "CONCLUDED" : "ACTIVE",
               messages: hasLastMsg
-                ? [
-                    {
-                      id: `msg-last-${item.id}`,
-                      senderId: String(item.contact.id),
-                      senderName: item.contact.firstName || item.contact.username,
-                      text: item.lastMessage,
-                      timestamp: new Date(item.lastMessageAt).toLocaleTimeString("fr-FR", {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                      }),
-                    },
-                  ]
+                ? [{
+                    id: `msg-last-${item.id}`,
+                    senderId: String(item.contact.id),
+                    senderName: item.contact.firstName || item.contact.username,
+                    text: item.lastMessage,
+                    timestamp: new Date(item.lastMessageAt).toLocaleTimeString("fr-FR", {
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }),
+                  }]
                 : [],
             };
           });
@@ -89,7 +99,7 @@ export default function MessagesPage() {
       }
     }
 
-    loadConversations();
+    loadData();
   }, []);
 
   const selected = conversations.find((c) => c.id === selectedId) ?? null;
@@ -101,7 +111,6 @@ export default function MessagesPage() {
     []
   );
 
-  // Rafraîchissement régulier des messages de la conversation sélectionnée
   useEffect(() => {
     if (!selectedId) return;
     let active = true;
@@ -136,14 +145,16 @@ export default function MessagesPage() {
           messages: mapMessages(msgList, currentUserId),
         }));
       }
-    } catch {
-      // Garder les messages locaux
-    }
+    } catch {}
   };
 
   const handleAddMessage = async (id: string, msg: ChatMessage) => {
     setActionError(null);
-    updateConversation(id, (c) => ({ ...c, messages: [...c.messages, msg] }));
+    
+    // Optimistic UI : on ajoute le message localement avec le statut non livré
+    const optimisticMsg = { ...msg, isDelivered: false, isRead: false };
+    updateConversation(id, (c) => ({ ...c, messages: [...c.messages, optimisticMsg] }));
+    
     try {
       const saved = await conversationService.sendMessage(id, msg.text);
       updateConversation(id, (c) => ({
@@ -153,6 +164,7 @@ export default function MessagesPage() {
             ? {
                 ...m,
                 id: String(saved.id),
+                isDelivered: true, // Le serveur a bien reçu le message
                 timestamp: new Date(saved.sentAt).toLocaleTimeString("fr-FR", {
                   hour: "2-digit",
                   minute: "2-digit",
@@ -162,60 +174,34 @@ export default function MessagesPage() {
         ),
       }));
     } catch (err: unknown) {
-      setActionError(
-        err instanceof Error ? err.message : "Impossible d'envoyer le message."
-      );
+      setActionError(err instanceof Error ? err.message : "Impossible d'envoyer le message.");
     }
   };
 
-  const handleSaveAppointment = async (id: string, appointment: Appointment, sysMsg: ChatMessage) => {
+  const handleSaveAppointment = async (
+    conversationId: string,
+    scheduledAtIso: string,
+    location: string
+  ) => {
     setActionError(null);
-    updateConversation(id, (c) => ({
-      ...c,
-      appointment,
-      messages: [...c.messages, sysMsg],
-    }));
     try {
-      await conversationService.sendMessage(id, sysMsg.text);
+      const saved = await appointmentService.schedule(conversationId, scheduledAtIso, location);
+      setAppointmentsByConv((prev) => ({ ...prev, [conversationId]: saved }));
     } catch (err: unknown) {
-      setActionError(
-        err instanceof Error ? err.message : "Impossible d'enregistrer le rendez-vous."
-      );
+      const msg = err instanceof Error ? err.message : "Impossible d'enregistrer le rendez-vous.";
+      setActionError(msg);
+      throw err;
     }
-  };
-
-  const handleMarkAsGiven = async (id: string) => {
-    setActionError(null);
-    const targetConv = conversations.find((c) => c.id === id);
-    if (targetConv && targetConv.donationId) {
-      try {
-        await donationService.updateStatus(targetConv.donationId, "GIVEN");
-      } catch (err: unknown) {
-        setActionError(
-          err instanceof Error
-            ? err.message
-            : "Impossible de clôturer le don. Vérifiez que vous êtes bien le donateur."
-        );
-        return;
-      }
-    }
-    setConversations((prev) => prev.filter((c) => c.id !== id));
-    setSelectedId(null);
-    setClosedNotice(true);
   };
 
   return (
     <div className="h-[calc(100dvh-var(--mobile-nav-h))] lg:h-dvh flex flex-col overflow-hidden bg-[#f4f6f5]">
-      {/* Header uniquement sur PC */}
       <div className="hidden lg:block shrink-0">
         <AppHeader />
       </div>
 
-      {/* La messagerie descend proprement sous le header sur PC et prend TOUT l'espace restant */}
       <div className="flex-1 min-h-0 w-full lg:pt-20">
         <div className="h-full max-w-6xl w-full mx-auto bg-white lg:rounded-t-3xl lg:border lg:border-b-0 border-slate-200/70 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          
-          {/* Liste */}
           <div
             className={`lg:col-span-4 lg:border-r border-slate-100 min-h-0 h-full flex flex-col ${
               showChat ? "hidden lg:flex" : "flex"
@@ -243,7 +229,6 @@ export default function MessagesPage() {
             )}
           </div>
 
-          {/* Chat */}
           <div
             className={`lg:col-span-8 min-h-0 h-full flex flex-col ${
               showChat ? "flex" : "hidden lg:flex"
@@ -258,19 +243,17 @@ export default function MessagesPage() {
               <ConversationView
                 key={selected.id}
                 conversation={selected}
+                appointment={appointmentsByConv[selected.id] ?? null}
                 currentUserId={currentUserId}
                 onBack={() => setSelectedId(null)}
                 onAddMessage={(msg) => handleAddMessage(selected.id, msg)}
-                onSaveAppointment={(appt, msg) =>
-                  handleSaveAppointment(selected.id, appt, msg)
-                }
-                onMarkAsGiven={() => handleMarkAsGiven(selected.id)}
+                onSaveAppointment={(iso, loc) => handleSaveAppointment(selected.id, iso, loc)}
               />
             ) : closedNotice ? (
               <EmptyState
                 icon={<CheckCircle2 className="w-6 h-6 opacity-70 text-emerald-700" />}
-                title="Don remis avec succès"
-                description="La conversation est clôturée."
+                title="Don remis avec succes"
+                description="La conversation est cloturee."
                 actionLabel="Retour aux conversations"
                 onAction={() => setClosedNotice(false)}
                 secondaryLabel="Explorer les dons"
@@ -279,7 +262,7 @@ export default function MessagesPage() {
             ) : (
               <EmptyState
                 title="Vos messages"
-                description="Sélectionnez une conversation."
+                description="Selectionnez une conversation pour fixer un rendez-vous."
               />
             )}
           </div>

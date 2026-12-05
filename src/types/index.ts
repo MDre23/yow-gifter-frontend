@@ -36,7 +36,7 @@ export interface Donation {
   city: string;
   neighborhood: string;
   quantity: number;
-  images: string[]; // Strict Max 2 (REQ-F04)
+  images: string[];
   createdAt: string;
   donor: {
     id: string;
@@ -49,7 +49,6 @@ export interface Donation {
   currentPriorityExpiresAt?: string;
 }
 
-// Compatibilité avec Product existant
 export interface Product {
   id: string;
   title: string;
@@ -92,6 +91,8 @@ export interface ChatMessage {
   text: string;
   timestamp: string;
   isSystem?: boolean;
+  isDelivered?: boolean;
+  isRead?: boolean;
 }
 
 export interface Conversation {

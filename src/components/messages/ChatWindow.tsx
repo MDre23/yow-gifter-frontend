@@ -62,6 +62,8 @@ export default function ChatWindow({
               timestamp={msg.timestamp}
               isMe={msg.senderId === currentUserId}
               isFirstOfGroup={!!isFirstOfGroup}
+              isRead={msg.isRead}
+              isDelivered={msg.isDelivered}
             />
           );
         })}

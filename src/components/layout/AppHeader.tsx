@@ -3,17 +3,25 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
-import { Menu, X, Search, Compass, ClipboardList, MessageSquare, PlusCircle } from "lucide-react";
+import {
+  Menu,
+  X,
+  Search,
+  Compass,
+  ClipboardList,
+  MessageSquare,
+  CalendarCheck,
+  PlusCircle,
+} from "lucide-react";
 import { ApiError } from "@/services/api";
 import { authService } from "@/services/auth.service";
-import { conversationService } from "@/services/conversation.service";
 import SantaHat from "@/components/ui/SantaHat";
+import NotificationBell from "@/components/notifications/NotificationBell";
 
 export default function AppHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [currentUser, setCurrentUser] = useState({ name: "Mon Compte", location: "Yaoundé" });
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [currentUser, setCurrentUser] = useState({ name: "Mon Compte", location: "Yaounde" });
   const pathname = usePathname();
   const router = useRouter();
 
@@ -27,20 +35,23 @@ export default function AppHeader() {
         return;
       }
       const storedName = localStorage.getItem("yg_username");
-      if (storedName) setCurrentUser({ name: storedName, location: "Yaoundé" });
+      if (storedName) setCurrentUser({ name: storedName, location: "Yaounde" });
 
-      authService.getMe().then((me) => {
-        if (me) setCurrentUser({ name: `${me.firstName} ${me.lastName ? me.lastName[0] + "." : ""}`, location: me.neighborhood || me.city || "Yaoundé" });
-      }).catch((err: unknown) => {
-        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-          authService.logout();
-          router.replace("/auth");
-        }
-      });
-
-      conversationService.getMyConversations().then((convs) => {
-        if (convs && Array.isArray(convs)) setUnreadCount(convs.length);
-      }).catch(() => {});
+      authService
+        .getMe()
+        .then((me) => {
+          if (me)
+            setCurrentUser({
+              name: `${me.firstName} ${me.lastName ? me.lastName[0] + "." : ""}`,
+              location: me.neighborhood || me.city || "Yaounde",
+            });
+        })
+        .catch((err: unknown) => {
+          if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+            authService.logout();
+            router.replace("/auth");
+          }
+        });
     }
   }, [router]);
 
@@ -50,6 +61,23 @@ export default function AppHeader() {
     else router.push(`/explorer`);
   };
 
+  const navLink = (href: string, label: string, Icon: typeof Compass) => {
+    const active = pathname === href || (href !== "/explorer" && pathname.startsWith(`${href}/`));
+    return (
+      <Link
+        href={href}
+        className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
+          active
+            ? "bg-slate-100 text-[#004e3e]"
+            : "text-slate-600 hover:bg-slate-50 hover:text-[#004e3e]"
+        }`}
+      >
+        <Icon className="h-4 w-4" />
+        <span>{label}</span>
+      </Link>
+    );
+  };
+
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200/60">
       <div className="h-16 max-w-[1280px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
@@ -57,10 +85,13 @@ export default function AppHeader() {
         {/* Logo */}
         <Link href="/explorer" className="flex items-center gap-2 shrink-0">
           <img src="/images/logo.png" alt="Logo Yow Gifter" width={32} height={32} className="h-8 w-8 object-contain" />
-          <span className="relative font-semibold text-[#004e3e] text-lg tracking-tight">Yow Gifter<SantaHat /></span>
+          <span className="relative font-semibold text-[#004e3e] text-lg tracking-tight">
+            Yow Gifter
+            <SantaHat />
+          </span>
         </Link>
 
-        {/* Barre de recherche centrale (plus courte, discrète) */}
+        {/* Barre de recherche centrale */}
         <div className="flex-1 max-w-sm hidden md:block mx-4">
           <form onSubmit={handleSearch} className="relative flex items-center">
             <Search className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
@@ -76,49 +107,69 @@ export default function AppHeader() {
 
         {/* Navigation & Actions */}
         <div className="flex items-center gap-1.5 shrink-0">
-          <nav className="hidden xl:flex items-center gap-1">
-            <Link href="/explorer" className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${pathname === "/explorer" ? "bg-slate-100 text-[#004e3e]" : "text-slate-600 hover:text-[#004e3e] hover:bg-slate-50"}`}>
-              <Compass className="w-4 h-4" />
-              <span>Explorer</span>
-            </Link>
-            <Link href="/profil" className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${pathname === "/profil" ? "bg-slate-100 text-[#004e3e]" : "text-slate-600 hover:text-[#004e3e] hover:bg-slate-50"}`}>
-              <ClipboardList className="w-4 h-4" />
-              <span>Mes demandes</span>
-            </Link>
-            <Link href="/messages" className={`px-3 py-1.5 rounded-lg text-sm font-medium transition-colors flex items-center gap-2 ${pathname === "/messages" ? "bg-slate-100 text-[#004e3e]" : "text-slate-600 hover:text-[#004e3e] hover:bg-slate-50"}`}>
-              <MessageSquare className="w-4 h-4" />
-              <span>Messages</span>
-              {unreadCount > 0 && <span className="px-1.5 py-0.5 rounded-md bg-[#006a6a] text-white text-[10px] font-bold leading-none">{unreadCount}</span>}
-            </Link>
+          
+          {/* Navigation Desktop */}
+          <nav className="hidden xl:flex items-center gap-1 mr-2">
+            {navLink("/explorer", "Explorer", Compass)}
+            {navLink("/profil", "Mes demandes", ClipboardList)}
+            {navLink("/messages", "Messages", MessageSquare)}
+            {navLink("/rendez-vous", "Rendez-vous", CalendarCheck)}
           </nav>
 
-          <div className="w-px h-6 bg-slate-200 mx-2 hidden xl:block"></div>
+          <div className="w-px h-6 bg-slate-200 mx-1 hidden xl:block"></div>
 
-          <Link href="/donner" className="hidden md:flex h-9 px-4 rounded-lg bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium text-sm transition-all items-center gap-2 shadow-sm">
+          {/* Cloche de notifications (le point vert indique la connexion SSE active) */}
+          <NotificationBell />
+
+          {/* Bouton Donner */}
+          <Link
+            href="/donner"
+            className="hidden md:flex h-9 px-4 rounded-lg bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium text-sm transition-all items-center gap-2 shadow-sm ml-1"
+          >
             <PlusCircle className="w-4 h-4" />
             <span>Donner</span>
           </Link>
 
-          <Link href="/profil/modifier" className="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity">
+          {/* Avatar */}
+          <Link
+            href="/profil/modifier"
+            className="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity"
+          >
             <div className="w-8 h-8 rounded-full bg-[#eaf6f4] border border-[#004e3e]/20 flex items-center justify-center text-[#004e3e] font-bold text-xs">
               {currentUser.name ? currentUser.name.slice(0, 2).toUpperCase() : "YG"}
             </div>
           </Link>
 
-          <button onClick={() => setIsOpen(!isOpen)} aria-label="Menu" className="hidden md:block xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 ml-1">
+          {/* Bouton Menu Tablette */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label="Menu"
+            className="hidden md:block xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 ml-1 cursor-pointer"
+          >
             {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Menu tablette (sur mobile, la MobileBottomNav prend le relais) */}
+      {/* Menu Tablette */}
       {isOpen && (
         <div className="hidden md:block xl:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
-           <Link href="/explorer" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"><Compass className="w-4 h-4 text-slate-400"/> Explorer</Link>
-           <Link href="/profil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"><ClipboardList className="w-4 h-4 text-slate-400"/> Mes demandes</Link>
-           <Link href="/messages" onClick={() => setIsOpen(false)} className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"><div className="flex items-center gap-3"><MessageSquare className="w-4 h-4 text-slate-400"/> Messages</div>{unreadCount > 0 && <span className="px-1.5 py-0.5 rounded-md bg-[#006a6a] text-white text-[10px] font-bold">{unreadCount}</span>}</Link>
-           <div className="h-px bg-slate-100 my-2"></div>
-           <Link href="/donner" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-2 bg-[#004e3e] text-white text-sm font-medium px-4 py-2.5 rounded-lg"><PlusCircle className="w-4 h-4" /> Donner un objet</Link>
+          <Link href="/explorer" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <Compass className="w-4 h-4 text-slate-400" /> Explorer
+          </Link>
+          <Link href="/profil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <ClipboardList className="w-4 h-4 text-slate-400" /> Mes demandes
+          </Link>
+          <Link href="/messages" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <MessageSquare className="w-4 h-4 text-slate-400" /> Messages
+          </Link>
+          <Link href="/rendez-vous" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
+            <CalendarCheck className="w-4 h-4 text-slate-400" /> Rendez-vous
+          </Link>
+          <div className="h-px bg-slate-100 my-2"></div>
+          <Link href="/donner" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-2 bg-[#004e3e] text-white text-sm font-medium px-4 py-2.5 rounded-lg">
+            <PlusCircle className="w-4 h-4" /> Donner un objet
+          </Link>
         </div>
       )}
     </header>

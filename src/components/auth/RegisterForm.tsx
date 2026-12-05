@@ -26,8 +26,6 @@ const neighborhoodsByCity: Record<string, string[]> = {
 
 const LIMITS = {
   username: { min: 3, max: 30 },
-  firstName: { min: 2, max: 50 },
-  lastName: { min: 2, max: 50 },
   email: { max: 100 },
   password: { min: 8, max: 64 },
   phone: { min: 9, max: 9 },
@@ -39,9 +37,6 @@ function sanitizeText(value: string): string {
 }
 function isValidUsername(value: string): boolean {
   return /^[a-zA-Z0-9_-]+$/.test(value);
-}
-function isValidName(value: string): boolean {
-  return /^[a-zA-ZÀ-ÿ\s'-]+$/.test(value);
 }
 function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value) && !value.includes("..");
@@ -62,7 +57,7 @@ function onlyDigits(value: string): string {
 }
 
 type FieldErrors = Partial<
-  Record<"username" | "firstName" | "lastName" | "age" | "phone" | "email" | "password" | "neighborhood" | "charte", string>
+  Record<"username" | "age" | "phone" | "email" | "password" | "neighborhood" | "charte", string>
 >;
 
 export default function RegisterForm() {
@@ -70,8 +65,6 @@ export default function RegisterForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [selectedCity, setSelectedCity] = useState<string>("Yaoundé");
   const [username, setUsername] = useState("");
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
@@ -93,17 +86,8 @@ export default function RegisterForm() {
     if (u.length < LIMITS.username.min || u.length > LIMITS.username.max) errors.username = `Entre ${LIMITS.username.min} et ${LIMITS.username.max} caractères.`;
     else if (!isValidUsername(u)) errors.username = "Lettres, chiffres, _ et - uniquement.";
 
-    const fn = sanitizeText(firstName);
-    if (fn.length < LIMITS.firstName.min || fn.length > LIMITS.firstName.max) errors.firstName = `Entre ${LIMITS.firstName.min} et ${LIMITS.firstName.max} caractères.`;
-    else if (!isValidName(fn)) errors.firstName = "Caractères non autorisés.";
-
-    const ln = sanitizeText(lastName);
-    if (ln.length < LIMITS.lastName.min || ln.length > LIMITS.lastName.max) errors.lastName = `Entre ${LIMITS.lastName.min} et ${LIMITS.lastName.max} caractères.`;
-    else if (!isValidName(ln)) errors.lastName = "Caractères non autorisés.";
-
     const ageNum = parseInt(age, 10);
-    if (!age || Number.isNaN(ageNum)) errors.age = "Âge obligatoire.";
-    else if (ageNum < LIMITS.age.min || ageNum > LIMITS.age.max) errors.age = `Entre ${LIMITS.age.min} et ${LIMITS.age.max} ans.`;
+    if (age && (ageNum < LIMITS.age.min || ageNum > LIMITS.age.max)) errors.age = `Entre ${LIMITS.age.min} et ${LIMITS.age.max} ans.`;
 
     if (!isValidCameroonPhone(phone)) errors.phone = "Numéro camerounais invalide (9 chiffres, commence par 6).";
 
@@ -131,15 +115,13 @@ export default function RegisterForm() {
         email: sanitizeText(email).toLowerCase(),
         password,
         username: sanitizeText(username),
-        firstName: sanitizeText(firstName),
-        lastName: sanitizeText(lastName),
         neighborhood: `${selectedCity} - ${neighborhood}`,
         phone: `+237${phone}`,
-        age: parseInt(age, 10),
+        age: age ? parseInt(age, 10) : undefined,
       });
       router.push("/explorer");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Email ou mot de passe incorrect.";
+      const msg = err instanceof Error ? err.message : "Erreur lors de l'inscription.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -147,7 +129,6 @@ export default function RegisterForm() {
   };
 
   const inputClass = "w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]";
-  const inputClassNoIcon = "w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]";
   const errorText = "text-[11px] text-red-600 mt-0.5 font-medium";
   const labelClass = "block text-xs font-medium text-slate-800 mb-1";
 
@@ -160,9 +141,9 @@ export default function RegisterForm() {
           </div>
         )}
 
-        {/* Nom d'utilisateur */}
+        {/* Nom d'utilisateur / Association */}
         <div>
-          <label className={labelClass}>Nom d&apos;utilisateur</label>
+          <label className={labelClass}>Nom d&apos;utilisateur (ou nom de l&apos;association)</label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
             <input
@@ -175,59 +156,26 @@ export default function RegisterForm() {
                 const v = e.target.value.replace(/[^a-zA-Z0-9_-]/g, "");
                 setUsername(v.slice(0, LIMITS.username.max));
               }}
-              placeholder="Ex: Marie_K"
+              placeholder="Ex: Marie_K ou Asso_Espoir"
               className={inputClass}
             />
           </div>
           {fieldErrors.username && <p className={errorText}>{fieldErrors.username}</p>}
         </div>
 
-        {/* Prénom & Nom */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <div>
-            <label className={labelClass}>Prénom (visible)</label>
-            <input
-              type="text"
-              required
-              autoComplete="given-name"
-              maxLength={LIMITS.firstName.max}
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, "").slice(0, LIMITS.firstName.max))}
-              placeholder="Ex: Marie"
-              className={inputClassNoIcon}
-            />
-            {fieldErrors.firstName && <p className={errorText}>{fieldErrors.firstName}</p>}
-          </div>
-          <div>
-            <label className={labelClass}>Nom (masqué)</label>
-            <input
-              type="text"
-              required
-              autoComplete="family-name"
-              maxLength={LIMITS.lastName.max}
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value.replace(/[^a-zA-ZÀ-ÿ\s'-]/g, "").slice(0, LIMITS.lastName.max))}
-              placeholder="Ex: Mvesso"
-              className={inputClassNoIcon}
-            />
-            {fieldErrors.lastName && <p className={errorText}>{fieldErrors.lastName}</p>}
-          </div>
-        </div>
-
         {/* Âge & Téléphone */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
-            <label className={labelClass}>Âge</label>
+            <label className={labelClass}>Âge (optionnel)</label>
             <input
               type="number"
-              required
               min={LIMITS.age.min}
               max={LIMITS.age.max}
               inputMode="numeric"
               value={age}
               onChange={(e) => setAge(onlyDigits(e.target.value).slice(0, 2))}
               placeholder="24"
-              className={inputClassNoIcon}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
             />
             {fieldErrors.age && <p className={errorText}>{fieldErrors.age}</p>}
           </div>
@@ -301,7 +249,7 @@ export default function RegisterForm() {
               required
               value={neighborhood}
               onChange={(e) => setNeighborhood(e.target.value)}
-              className={inputClassNoIcon}
+              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
             >
               <option value="">Sélectionner</option>
               {neighborhoods.map((n) => (
@@ -328,11 +276,10 @@ export default function RegisterForm() {
               placeholder="Min. 8 caractères, lettre + chiffre"
               className="w-full pl-9 pr-12 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
             />
-            {/* CORRECTIF : cible tactile 44x44px */}
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+              className="absolute right-0.5 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
               aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
             >
               {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -364,7 +311,7 @@ export default function RegisterForm() {
           disabled={loading}
           className="w-full py-2.5 bg-[#0A4533] hover:bg-[#062B20] text-white text-sm font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-70"
         >
-          <span>{loading ? "Création du compte..." : "Créer mon compte & Accéder à l'application"}</span>
+          <span>{loading ? "Création du compte..." : "Créer mon compte"}</span>
           <Check className="w-3.5 h-3.5" />
         </button>
       </form>

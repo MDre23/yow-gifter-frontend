@@ -34,7 +34,7 @@ export const authService = {
     if (typeof window !== "undefined") {
       localStorage.setItem("yg_jwt", data.token);
       localStorage.setItem("yg_authenticated", "true");
-      localStorage.setItem("yg_username", data.user.firstName + " " + (data.user.lastName ? data.user.lastName[0] + "." : ""));
+      localStorage.setItem("yg_username", data.user.firstName ? `${data.user.firstName} ${data.user.lastName ? data.user.lastName[0] + "." : ""}` : data.user.username);
       localStorage.setItem("yg_user_email", data.user.email);
     }
     return data;
@@ -44,8 +44,8 @@ export const authService = {
     email: string;
     password: string;
     username: string;
-    firstName: string;
-    lastName: string;
+    firstName?: string;
+    lastName?: string;
     neighborhood: string;
     phone?: string;
     age?: number;
@@ -59,13 +59,12 @@ export const authService = {
     if (typeof window !== "undefined") {
       localStorage.setItem("yg_jwt", data.token);
       localStorage.setItem("yg_authenticated", "true");
-      localStorage.setItem("yg_username", data.user.firstName);
+      localStorage.setItem("yg_username", data.user.firstName ? `${data.user.firstName} ${data.user.lastName ? data.user.lastName[0] + "." : ""}` : data.user.username);
       localStorage.setItem("yg_user_email", data.user.email);
     }
     return data;
   },
 
-  // Mutualise les appels simultanés (AppHeader + page) en une seule requête
   getMe(): Promise<UserProfile> {
     const token = typeof window !== "undefined" ? localStorage.getItem("yg_jwt") : null;
     if (pendingMe?.token === token) return pendingMe.promise;
@@ -80,7 +79,6 @@ export const authService = {
     return entry.promise;
   },
 
-  //  NOUVELLE FONCTION ICI
   async updateProfile(data: Partial<UserProfile>): Promise<UserProfile> {
     return apiRequest<UserProfile>("/users/me", {
       method: "PUT",
@@ -94,6 +92,7 @@ export const authService = {
       localStorage.removeItem("yg_authenticated");
       localStorage.removeItem("yg_username");
       localStorage.removeItem("yg_user_email");
+      // ⚠️ On NE supprime PAS "yg_has_visited"
     }
   },
 };

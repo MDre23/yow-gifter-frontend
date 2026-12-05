@@ -5,11 +5,12 @@ const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
   disable: process.env.NODE_ENV === "development",
-  // ⬇️ Désactive le précache automatique
   additionalPrecacheEntries: [],
 });
 
 const nextConfig: NextConfig = {
+  // Ajout pour satisfaire Next.js 16 et Turbopack
+  turbopack: {},
   images: {
     remotePatterns: [
       {
@@ -22,5 +23,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// ⬇️ C'EST ICI QUE TOUT SE JOUE : on enveloppe nextConfig avec withSerwist
 export default withSerwist(nextConfig);

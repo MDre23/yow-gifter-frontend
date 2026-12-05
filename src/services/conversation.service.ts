@@ -32,6 +32,8 @@ export interface MessageItem {
   content: string;
   sentAt: string;
   isMine: boolean;
+  isDelivered: boolean;
+  isRead: boolean;
 }
 
 export const conversationService = {

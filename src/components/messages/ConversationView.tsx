@@ -1,43 +1,38 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { CalendarCheck } from "lucide-react";
 import Icon from "@/components/ui/Icon";
 import { formatNow, getParticipants } from "@/lib/chat";
 import type { ChatMessage, Conversation } from "@/types";
+import type { AppointmentItem } from "@/services/appointment.service";
 import AppointmentBar from "./AppointmentBar";
 import ChatHeader from "./ChatHeader";
 import ChatWindow from "./ChatWindow";
-import CloseTransactionModal from "./CloseTransactionModal";
 import DonationBanner from "./DonationBanner";
-
-type Appointment = NonNullable<Conversation["appointment"]>;
 
 interface ConversationViewProps {
   conversation: Conversation;
+  appointment: AppointmentItem | null;
   currentUserId: string;
   onBack: () => void;
   onAddMessage: (msg: ChatMessage) => void;
-  onSaveAppointment: (appointment: Appointment, systemMessage: ChatMessage) => void;
-  onMarkAsGiven: () => void;
+  onSaveAppointment: (scheduledAtIso: string, location: string) => Promise<void>;
 }
 
 export default function ConversationView({
   conversation,
+  appointment,
   currentUserId,
   onBack,
   onAddMessage,
   onSaveAppointment,
-  onMarkAsGiven,
 }: ConversationViewProps) {
   const { isDonor, myName, otherName, otherRole } = getParticipants(conversation, currentUserId);
 
   const [newMessage, setNewMessage] = useState("");
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-
-  const [isEditing, setIsEditing] = useState(false);
-  const [editDate, setEditDate] = useState(conversation.appointment?.date ?? "");
-  const [editTime, setEditTime] = useState(conversation.appointment?.time ?? "");
-  const [editLocation, setEditLocation] = useState(conversation.appointment?.location ?? "");
+  const [isEditing, setIsEditing] = useState(!appointment);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,81 +47,67 @@ export default function ConversationView({
     setNewMessage("");
   };
 
-  const handleSaveAppointment = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSaveAppointment(
-      {
-        date: editDate,
-        time: editTime,
-        location: editLocation,
-        confirmed: true,
-      },
-      {
-        id: `msg-${Date.now()}`,
-        senderId: "system",
-        senderName: "Système",
-        text: `Rendez-vous convenu pour le ${editDate} à ${editTime} au lieu suivant : ${editLocation}.`,
-        timestamp: formatNow(),
-        isSystem: true,
-      }
-    );
-    setIsEditing(false);
+  const handleSave = async (scheduledAtIso: string, location: string) => {
+    await onSaveAppointment(scheduledAtIso, location);
+    const sysMsg: ChatMessage = {
+      id: `msg-${Date.now()}`,
+      senderId: "system",
+      senderName: "Systeme",
+      text: `Rendez-vous convenu le ${formatIso(scheduledAtIso)} au lieu suivant : ${location}.`,
+      timestamp: formatNow(),
+      isSystem: true,
+    };
+    onAddMessage(sysMsg);
   };
 
   return (
-    <>
-      <ChatWindow
-        header={
-          <ChatHeader name={otherName} subtitle={otherRole} onBack={onBack}>
-            {isDonor && (
-              <button
-                type="button"
-                onClick={() => setShowConfirmModal(true)}
-                className="h-9 px-3.5 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium text-xs transition-colors cursor-pointer flex items-center gap-1.5"
-              >
-                <Icon name="check-solid" className="w-3.5 h-3.5 invert" />
-                <span className="hidden sm:inline">Marquer comme « Donné »</span>
-                <span className="sm:hidden">Donné</span>
-              </button>
-            )}
-          </ChatHeader>
-        }
-        banner={
-          <DonationBanner
-            image={conversation.donationImage}
-            title={conversation.donationTitle}
-            href={`/dons/${conversation.donationId}`}
-          />
-        }
-        pinned={
-          <AppointmentBar
-            isEditing={isEditing}
-            appointment={conversation.appointment}
-            editDate={editDate}
-            editTime={editTime}
-            editLocation={editLocation}
-            onToggleEdit={() => setIsEditing(!isEditing)}
-            onChangeDate={setEditDate}
-            onChangeTime={setEditTime}
-            onChangeLocation={setEditLocation}
-            onSaveAppointment={handleSaveAppointment}
-          />
-        }
-        messages={conversation.messages}
-        currentUserId={currentUserId}
-        newMessage={newMessage}
-        onChangeMessage={setNewMessage}
-        onSendMessage={handleSend}
-      />
-
-      <CloseTransactionModal
-        isOpen={showConfirmModal}
-        onClose={() => setShowConfirmModal(false)}
-        onConfirm={() => {
-          setShowConfirmModal(false);
-          onMarkAsGiven();
-        }}
-      />
-    </>
+    <ChatWindow
+      header={
+        <ChatHeader name={otherName} subtitle={otherRole} onBack={onBack}>
+          {appointment && (
+            <Link
+              href="/rendez-vous"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#e6f0ee] px-3.5 text-xs font-medium text-[#004e3e] transition-colors hover:bg-[#d7e5e2]"
+            >
+              <CalendarCheck className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Voir le rendez-vous</span>
+              <span className="sm:hidden">RDV</span>
+            </Link>
+          )}
+        </ChatHeader>
+      }
+      banner={
+        <DonationBanner
+          image={conversation.donationImage}
+          title={conversation.donationTitle}
+          href={`/dons/${conversation.donationId}`}
+        />
+      }
+      pinned={
+        <AppointmentBar
+          appointment={appointment}
+          isEditing={isEditing}
+          onToggleEdit={() => setIsEditing((v) => !v)}
+          onSave={handleSave}
+        />
+      }
+      messages={conversation.messages}
+      currentUserId={currentUserId}
+      newMessage={newMessage}
+      onChangeMessage={setNewMessage}
+      onSendMessage={handleSend}
+    />
   );
+}
+
+function formatIso(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(d);
 }
