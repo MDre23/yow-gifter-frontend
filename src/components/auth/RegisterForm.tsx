@@ -166,7 +166,7 @@ export default function RegisterForm() {
         {/* Âge & Téléphone */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
-            <label className={labelClass}>Âge (optionnel)</label>
+            <label className={labelClass}>Âge</label>
             <input
               type="number"
               min={LIMITS.age.min}

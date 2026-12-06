@@ -8,7 +8,7 @@ import { AtSign, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 export default function LoginForm() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState(""); // Renommé pour la clarté
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,10 +18,10 @@ export default function LoginForm() {
     setLoading(true);
     setError(null);
     try {
-      await authService.login(email, password);
+      await authService.login(identifier, password);
       router.push("/explorer");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Email ou mot de passe incorrect.";
+      const msg = err instanceof Error ? err.message : "Identifiants incorrects.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -38,16 +38,16 @@ export default function LoginForm() {
 
       <div>
         <label className="block text-sm font-medium text-slate-800 mb-1">
-          Adresse e-mail
+          Adresse e-mail ou Nom d&apos;utilisateur
         </label>
         <div className="relative">
           <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
-            type="email"
+            type="text"
             required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="votre.email@exemple.cm"
+            value={identifier}
+            onChange={(e) => setIdentifier(e.target.value)}
+            placeholder="votre.email@exemple.cm ou Pseudo"
             className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
           />
         </div>
@@ -58,7 +58,6 @@ export default function LoginForm() {
           <label className="text-sm font-medium text-slate-800">
             Mot de passe
           </label>
-          {/* CORRECTIF : text-emerald-700 au lieu de text-emerald-600 */}
           <button
             type="button"
             className="text-xs text-emerald-700 hover:text-emerald-800 hover:underline font-medium"
@@ -76,7 +75,6 @@ export default function LoginForm() {
             placeholder="••••••••••••"
             className="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
           />
-          {/* CORRECTIF : w-11 h-11 (44x44px) pour la cible tactile */}
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}

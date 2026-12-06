@@ -25,10 +25,11 @@ export interface AuthResponse {
 let pendingMe: { token: string | null; promise: Promise<UserProfile> } | null = null;
 
 export const authService = {
-  async login(email: string, password: string): Promise<AuthResponse> {
+  // On accepte un email OU un username
+  async login(identifier: string, password: string): Promise<AuthResponse> {
     const data = await apiRequest<AuthResponse>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: identifier, password }), // Le backend attend le champ "email"
     });
 
     if (typeof window !== "undefined") {
@@ -92,7 +93,6 @@ export const authService = {
       localStorage.removeItem("yg_authenticated");
       localStorage.removeItem("yg_username");
       localStorage.removeItem("yg_user_email");
-      // ⚠️ On NE supprime PAS "yg_has_visited"
     }
   },
 };
