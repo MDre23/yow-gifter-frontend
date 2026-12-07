@@ -14,7 +14,6 @@ import SplashScreen from "@/components/ui/SplashScreen";
 import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 import { Product } from "@/types";
 
-// --- Composant pour la grille de produits (inchangé) ---
 async function HomeProductGrid() {
   let mappedProducts: Product[] = [];
   try {
@@ -36,35 +35,55 @@ async function HomeProductGrid() {
   return <ProductGrid products={mappedProducts} />;
 }
 
-// --- Composant Principal avec logique de redirection ---
 export default function HomePage() {
   const router = useRouter();
-  const [status, setStatus] = useState<"loading" | "show_vitrine">("loading");
+  // "loading" = on vérifie l'état, "pwa_splash" = on affiche le splash, "vitrine" = on affiche la page
+  const [status, setStatus] = useState<"loading" | "pwa_splash" | "vitrine">("loading");
 
   useEffect(() => {
-    // Cette logique s'exécute uniquement côté client
-    const token = localStorage.getItem("yg_jwt");
-    const hasVisited = localStorage.getItem("yg_has_visited");
+    const checkAppMode = () => {
+      const token = localStorage.getItem("yg_jwt");
+      
+      // Détection si l'app tourne en mode PWA (installée sur mobile/PC)
+      const isStandalone = 
+        window.matchMedia('(display-mode: standalone)').matches || 
+        (window.navigator as any).standalone === true;
 
-    if (token) {
-      // Déjà connecté -> Directement sur Explorer
-      router.replace("/explorer");
-    } else if (hasVisited) {
-      // Ancien utilisateur mais déconnecté -> Directement sur Auth
-      router.replace("/auth");
-    } else {
-      // Nouvel utilisateur -> On affiche la vitrine et on mémorise sa visite
-      localStorage.setItem("yg_has_visited", "true");
-      setStatus("show_vitrine");
-    }
+      if (isStandalone) {
+        // SI C'EST UNE PWA INSTALLÉE : On affiche le Splash Screen pendant 15 secondes
+        setStatus("pwa_splash");
+        setTimeout(() => {
+          if (token) {
+            router.replace("/explorer");
+          } else {
+            router.replace("/auth");
+          }
+        }, 15000); // 15 secondes
+      } else {
+        // SI C'EST UN NAVIGATEUR WEB CLASSIQUE : On affiche la vitrine normalement
+        setStatus("vitrine");
+        
+        // Si l'utilisateur est déjà connecté et va sur "/", on l'envoie sur l'explorateur
+        if (token) {
+          router.replace("/explorer");
+        }
+      }
+    };
+
+    checkAppMode();
   }, [router]);
 
-  // Pendant la vérification, on affiche le logo
+  // 1. Pendant la vérification initiale (très rapide)
   if (status === "loading") {
+    return <div className="min-h-screen bg-[#0A4533]" />;
+  }
+
+  // 2. Si on est en mode PWA, on affiche le gros Splash Screen
+  if (status === "pwa_splash") {
     return <SplashScreen />;
   }
 
-  // Si c'est un nouvel utilisateur, on affiche la vitrine normale
+  // 3. Sinon, on affiche la vitrine (et le Header permet de revenir ici depuis /auth)
   return (
     <div className="min-h-dvh flex flex-col bg-white text-slate-900 font-sans">
       <Header />

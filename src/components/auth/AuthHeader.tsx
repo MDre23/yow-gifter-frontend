@@ -1,4 +1,4 @@
-// AuthHeader.tsx
+// src/components/auth/AuthHeader.tsx
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import SantaHat from "@/components/ui/SantaHat";
@@ -7,7 +7,6 @@ export default function AuthHeader() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-[#062B20]/45 backdrop-blur-md border-b border-white/15 text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between">
-        {/* Logo → Accueil */}
         <Link href="/" className="flex items-center gap-2.5 group">
           <img
             src="/images/logo.png"
@@ -22,9 +21,8 @@ export default function AuthHeader() {
           </span>
         </Link>
 
-        {/* Lien retour accueil */}
         <Link
-          href="/"
+          href="/" // Ce lien ramène bien à la vitrine maintenant !
           className="text-xs sm:text-sm font-medium text-[#E7F3EF] hover:text-white transition-colors flex items-center gap-1.5"
         >
           <ArrowLeft className="w-3.5 h-3.5 opacity-80" />
