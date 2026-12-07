@@ -9,6 +9,8 @@ import {
 } from "@/lib/browser-notifications";
 import { subscribeNotificationStream } from "@/services/notification-stream";
 import { pushService } from "@/services/push.service";
+import { ApiError } from "@/services/api";
+import { authService } from "@/services/auth.service";
 
 interface NotificationContextValue {
   count: number;
@@ -41,7 +43,6 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     setPermission(currentPerm);
     permissionRef.current = currentPerm;
 
-    // 2026 Standard: On demande la permission automatiquement si connecté
     if (currentPerm === "default" && typeof window !== "undefined" && localStorage.getItem("yg_jwt")) {
       requestPermission().then((perm) => {
         setPermission(perm);
@@ -65,11 +66,18 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const list = await notificationService.getMine();
       setItems(list.slice(0, MAX_ITEMS));
       updateCounts(list);
-    } catch {} finally { setIsLoading(false); }
+    } catch (err: unknown) {
+      // Si le token est expiré ou invalide, on déconnecte
+      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+        authService.logout();
+        window.location.href = "/auth";
+      }
+    } finally { 
+      setIsLoading(false); 
+    }
   }, []);
 
   const handleIncoming = useCallback((incoming: NotificationItem) => {
-    // Gestion du signal de rafraîchissement
     if (incoming.type === "REFRESH" as any) {
       void refresh();
       return;
@@ -104,6 +112,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       onNotification: handleIncoming,
       onConnected: () => setIsStreamConnected(true),
       onDisconnected: () => setIsStreamConnected(false),
+      // Si le flux SSE échoue (ex: 401), on vérifie notre session
       onFallbackNeeded: () => void refresh(),
     });
 

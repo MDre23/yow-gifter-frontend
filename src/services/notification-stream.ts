@@ -30,6 +30,12 @@ export function subscribeNotificationStream(callbacks: StreamCallbacks): () => v
     if (stopped) return;
     callbacks.onDisconnected?.(reason);
 
+    // NOUVEAU : Si non autorisé, on ne réessaie pas !
+    if (reason === "unauthorized") {
+      callbacks.onFallbackNeeded?.();
+      return; 
+    }
+
     attempt += 1;
     if (attempt >= FALLBACK_AFTER_ATTEMPTS) {
       callbacks.onFallbackNeeded?.();
@@ -91,7 +97,7 @@ export function subscribeNotificationStream(callbacks: StreamCallbacks): () => v
             try {
               callbacks.onNotification(JSON.parse(parsed.data) as NotificationItem);
             } catch {
-              // ignore malformed payload
+              // ignore
             }
           }
         }
