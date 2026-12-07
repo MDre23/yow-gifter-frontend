@@ -10,6 +10,7 @@ import { authService } from "@/services/auth.service";
 import { requestService } from "@/services/request.service";
 import { Donation } from "@/types";
 import { DonationGallery, DonationSpecs, FifoQueueSection, DonorCard } from "@/components/dons";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 
 function computeRemainingSeconds(expiresAt?: string): number {
   if (!expiresAt) return 48 * 3600;
@@ -34,6 +35,9 @@ export default function DonationDetailClient({ id, initialDonation, initialError
   const [currentRequestId, setCurrentRequestId] = useState<number | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  
+  // État pour la pop-up personnalisée
+  const [showCancelModal, setShowCancelModal] = useState(false);
 
   // On vérifie uniquement le statut de l'utilisateur côté client
   useEffect(() => {
@@ -114,23 +118,22 @@ export default function DonationDetailClient({ id, initialDonation, initialError
     }
   };
 
-  const handleCancelRequest = async () => {
-    if (confirm("Êtes-vous sûr de vouloir vous désister ?")) {
-      setActionError(null);
-      if (currentRequestId) {
-        try {
-          await requestService.cancelRequest(currentRequestId);
-        } catch (err: unknown) {
-          const msg = err instanceof Error ? err.message : "Erreur lors du désistement";
-          setActionError(msg);
-          return;
-        }
+  const confirmCancelRequest = async () => {
+    setShowCancelModal(false);
+    setActionError(null);
+    if (currentRequestId) {
+      try {
+        await requestService.cancelRequest(currentRequestId);
+      } catch (err: unknown) {
+        const msg = err instanceof Error ? err.message : "Erreur lors du désistement";
+        setActionError(msg);
+        return;
       }
-      setUserQueueStatus("NONE");
-      setQueuePosition(0);
-      setCurrentRequestId(null);
-      setTotalQueue((prev) => Math.max(0, prev - 1));
     }
+    setUserQueueStatus("NONE");
+    setQueuePosition(0);
+    setCurrentRequestId(null);
+    setTotalQueue((prev) => Math.max(0, prev - 1));
   };
 
   if (initialError || !donation) return (
@@ -146,10 +149,10 @@ export default function DonationDetailClient({ id, initialDonation, initialError
       <AppHeader />
       <main className="flex-1 pt-24 pb-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-8">
+          
+          {/* FIL D'ARIANE CORRIGÉ (Plus de retour vers /) */}
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6">
-            <Link href="/" className="hover:text-emerald-700 transition-colors">Accueil</Link>
-            <span>/</span>
-            <Link href="/explorer" className="hover:text-emerald-700 transition-colors">Catalogue des dons</Link>
+            <Link href="/explorer" className="hover:text-emerald-700 transition-colors">Explorer les dons</Link>
             <span>/</span>
             <span className="text-emerald-700 truncate max-w-xs">{donation.title}</span>
           </div>
@@ -211,8 +214,8 @@ export default function DonationDetailClient({ id, initialDonation, initialError
                     timeLeft={timeLeft}
                     formatTime={formatTime}
                     onJoinQueue={handleJoinQueue}
-                    onCancelRequest={handleCancelRequest}
-                    donationId={id} // <-- Ajout crucial ici
+                    onCancelRequest={() => setShowCancelModal(true)} // On ouvre la pop-up
+                    donationId={id}
                   />
                 )}
                 <DonorCard username={donation.donor.username} neighborhood={donation.donor.neighborhood} campusBadge={donation.donor.campusBadge} />
@@ -222,6 +225,16 @@ export default function DonationDetailClient({ id, initialDonation, initialError
         </div>
       </main>
       <Footer />
+
+      {/* POP-UP DE CONFIRMATION PERSONNALISÉE */}
+      <ConfirmModal
+        isOpen={showCancelModal}
+        onClose={() => setShowCancelModal(false)}
+        onConfirm={confirmCancelRequest}
+        title="Se désister ?"
+        description="Êtes-vous sûr de vouloir abandonner votre place dans la file d'attente ? Un autre bénéficiaire prendra votre place."
+        confirmLabel="Oui, me désister"
+      />
     </div>
   );
 }
