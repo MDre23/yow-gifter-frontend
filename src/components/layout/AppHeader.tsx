@@ -4,24 +4,23 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
-  Menu,
-  X,
-  Search,
-  Compass,
-  ClipboardList,
-  MessageSquare,
-  CalendarCheck,
-  PlusCircle,
+  Menu, X, Search, Compass, ClipboardList, MessageSquare, CalendarCheck, PlusCircle,
 } from "lucide-react";
 import { ApiError } from "@/services/api";
 import { authService } from "@/services/auth.service";
+import { formatImageUrl } from "@/services/donation.service"; // NOUVEAU
 import { useNotifications } from "@/providers";
 import SantaHat from "@/components/ui/SantaHat";
 
 export default function AppHeader() {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [currentUser, setCurrentUser] = useState({ name: "Mon Compte", location: "Yaounde" });
+  // NOUVEAU : On ajoute avatarUrl dans l'état
+  const [currentUser, setCurrentUser] = useState<{ name: string; location: string; avatarUrl?: string | null }>({ 
+    name: "Mon Compte", 
+    location: "Yaounde" 
+  });
+  
   const pathname = usePathname();
   const router = useRouter();
   const { unreadMessages, unreadAppointments } = useNotifications();
@@ -38,21 +37,18 @@ export default function AppHeader() {
       const storedName = localStorage.getItem("yg_username");
       if (storedName) setCurrentUser({ name: storedName, location: "Yaounde" });
 
-      authService
-        .getMe()
-        .then((me) => {
-          if (me)
-            setCurrentUser({
+      authService.getMe().then((me) => {
+          if (me) setCurrentUser({
               name: `${me.firstName} ${me.lastName ? me.lastName[0] + "." : ""}`,
               location: me.neighborhood || me.city || "Yaounde",
-            });
-        })
-        .catch((err: unknown) => {
+              avatarUrl: me.avatarUrl, // NOUVEAU
+          });
+      }).catch((err: unknown) => {
           if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
             authService.logout();
             router.replace("/auth");
           }
-        });
+      });
     }
   }, [router]);
 
@@ -130,8 +126,14 @@ export default function AppHeader() {
             href="/profil/modifier"
             className="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity"
           >
-            <div className="w-8 h-8 rounded-full bg-[#eaf6f4] border border-[#004e3e]/20 flex items-center justify-center text-[#004e3e] font-bold text-xs">
-              {currentUser.name ? currentUser.name.slice(0, 2).toUpperCase() : "YG"}
+            {/* NOUVEAU : Affichage de l'avatar */}
+            <div className="w-8 h-8 rounded-full bg-[#eaf6f4] border border-[#004e3e]/20 flex items-center justify-center text-[#004e3e] font-bold text-xs overflow-hidden">
+              {currentUser.avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={formatImageUrl(currentUser.avatarUrl)} alt="Avatar" className="w-full h-full object-cover" />
+              ) : (
+                currentUser.name ? currentUser.name.slice(0, 2).toUpperCase() : "YG"
+              )}
             </div>
           </Link>
 

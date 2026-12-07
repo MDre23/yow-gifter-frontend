@@ -3,7 +3,7 @@ import Avatar from "@/components/ui/Avatar";
 
 interface ChatHeaderProps {
   name: string;
-  avatarUrl?: string | null; 
+  avatarUrl?: string | null; // <-- NOUVEAU
   subtitle?: string;
   onBack?: () => void;
   children?: ReactNode;
@@ -20,22 +20,15 @@ export default function ChatHeader({ name, avatarUrl, subtitle, onBack, children
             aria-label="Retour aux conversations"
             className="lg:hidden w-10 h-10 shrink-0 rounded-full text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <svg
-              viewBox="0 0 24 24"
-              className="w-5 h-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </button>
         )}
+        
         {/* On passe l'avatarUrl ici */}
         <Avatar name={name} src={avatarUrl} />
+        
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-slate-900 truncate">{name}</h3>
           {subtitle && (
