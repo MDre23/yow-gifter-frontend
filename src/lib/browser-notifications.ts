@@ -1,12 +1,6 @@
 "use client";
 
-export type BrowserNotificationPermission =
-  | "default"
-  | "granted"
-  | "denied"
-  | "unsupported";
-
-const LAST_SEEN_KEY = "yg_last_notification_id";
+export type BrowserNotificationPermission = "default" | "granted" | "denied" | "unsupported";
 
 export function isSupported(): boolean {
   return typeof window !== "undefined" && "Notification" in window;
@@ -29,18 +23,6 @@ export async function requestPermission(): Promise<BrowserNotificationPermission
   }
 }
 
-export function getLastSeenId(): number {
-  if (typeof window === "undefined") return 0;
-  const raw = localStorage.getItem(LAST_SEEN_KEY);
-  const parsed = raw ? parseInt(raw, 10) : 0;
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
-export function setLastSeenId(id: number): void {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(LAST_SEEN_KEY, String(id));
-}
-
 interface ShowOptions {
   body?: string;
   link?: string;
@@ -48,10 +30,7 @@ interface ShowOptions {
   silent?: boolean;
 }
 
-export async function showBrowserNotification(
-  title: string,
-  options: ShowOptions = {}
-): Promise<void> {
+export async function showBrowserNotification(title: string, options: ShowOptions = {}): Promise<void> {
   if (!isSupported() || Notification.permission !== "granted") return;
 
   const payload = {
@@ -64,15 +43,17 @@ export async function showBrowserNotification(
   };
 
   try {
+    // 2026 Standard: On utilise le Service Worker pour les notifs natives (même onglet fermé)
     if ("serviceWorker" in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
-      if (reg) {
-        await reg.showNotification(title, payload);
-        return;
-      }
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification(title, payload);
+      return;
     }
-  } catch {}
+  } catch (e) {
+    console.warn("SW not ready, fallback to basic notification", e);
+  }
 
+  // Fallback pour les anciens navigateurs
   try {
     const n = new Notification(title, payload);
     n.onclick = () => {

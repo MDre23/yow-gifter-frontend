@@ -1,22 +1,11 @@
 "use client";
 
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useRef,
-  useState,
+  createContext, useCallback, useContext, useEffect, useRef, useState,
 } from "react";
+import { notificationService, type NotificationItem } from "@/services/notification.service";
 import {
-  notificationService,
-  type NotificationItem,
-} from "@/services/notification.service";
-import {
-  showBrowserNotification,
-  getPermission,
-  requestPermission,
-  type BrowserNotificationPermission,
+  showBrowserNotification, getPermission, requestPermission, type BrowserNotificationPermission,
 } from "@/lib/browser-notifications";
 import { subscribeNotificationStream } from "@/services/notification-stream";
 import { pushService } from "@/services/push.service";
@@ -35,7 +24,6 @@ interface NotificationContextValue {
 }
 
 const NotificationContext = createContext<NotificationContextValue | null>(null);
-
 const MAX_ITEMS = 30;
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
@@ -49,8 +37,18 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const permissionRef = useRef<BrowserNotificationPermission>("default");
 
   useEffect(() => {
-    setPermission(getPermission());
-    permissionRef.current = getPermission();
+    const currentPerm = getPermission();
+    setPermission(currentPerm);
+    permissionRef.current = currentPerm;
+
+    // 2026 Standard: On demande la permission automatiquement si connecté
+    if (currentPerm === "default" && typeof window !== "undefined" && localStorage.getItem("yg_jwt")) {
+      requestPermission().then((perm) => {
+        setPermission(perm);
+        permissionRef.current = perm;
+        if (perm === "granted") pushService.subscribe();
+      });
+    }
   }, []);
 
   const updateCounts = (list: NotificationItem[]) => {
@@ -67,14 +65,16 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       const list = await notificationService.getMine();
       setItems(list.slice(0, MAX_ITEMS));
       updateCounts(list);
-    } catch {
-      // silencieux
-    } finally {
-      setIsLoading(false);
-    }
+    } catch {} finally { setIsLoading(false); }
   }, []);
 
   const handleIncoming = useCallback((incoming: NotificationItem) => {
+    // Gestion du signal de rafraîchissement
+    if (incoming.type === "REFRESH" as any) {
+      void refresh();
+      return;
+    }
+
     setItems((prev) => {
       if (prev.some((n) => n.id === incoming.id)) return prev;
       const newList = [incoming, ...prev].slice(0, MAX_ITEMS);
@@ -94,27 +94,20 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
         tag: `yg-${incoming.id}`,
       });
     }
-  }, []);
+  }, [refresh]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (!localStorage.getItem("yg_jwt")) return;
-
+    if (typeof window === "undefined" || !localStorage.getItem("yg_jwt")) return;
     void refresh();
 
     const stop = subscribeNotificationStream({
       onNotification: handleIncoming,
       onConnected: () => setIsStreamConnected(true),
       onDisconnected: () => setIsStreamConnected(false),
-      onFallbackNeeded: () => {
-        void refresh();
-      },
+      onFallbackNeeded: () => void refresh(),
     });
 
-    return () => {
-      stop();
-      setIsStreamConnected(false);
-    };
+    return () => { stop(); setIsStreamConnected(false); };
   }, [handleIncoming, refresh]);
 
   const markAllRead = useCallback(async () => {
@@ -132,28 +125,12 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     const result = await requestPermission();
     setPermission(result);
     permissionRef.current = result;
-    
-    if (result === "granted") {
-      await pushService.subscribe();
-    }
+    if (result === "granted") await pushService.subscribe();
     return result;
   }, []);
 
   return (
-    <NotificationContext.Provider
-      value={{
-        count,
-        unreadMessages,
-        unreadAppointments,
-        items,
-        permission,
-        isLoading,
-        isStreamConnected,
-        refresh,
-        markAllRead,
-        requestBrowserPermission,
-      }}
-    >
+    <NotificationContext.Provider value={{ count, unreadMessages, unreadAppointments, items, permission, isLoading, isStreamConnected, refresh, markAllRead, requestBrowserPermission }}>
       {children}
     </NotificationContext.Provider>
   );

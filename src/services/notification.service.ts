@@ -2,7 +2,7 @@ import { apiRequest } from "./api";
 
 export type NotificationType =
   | "NEW_REQUEST"
-  | "NEW_MESSAGE" // <-- Ajouté ici
+  | "NEW_MESSAGE"
   | "PRIORITY_GRANTED"
   | "PRIORITY_EXPIRED"
   | "APPOINTMENT_SCHEDULED"
@@ -27,13 +27,17 @@ export const notificationService = {
   },
 
   async unreadCount(): Promise<number> {
-    const res = await apiRequest<{ count: number }>(
-      "/notifications/unread-count"
-    );
+    const res = await apiRequest<{ count: number }>("/notifications/unread-count");
     return res.count;
   },
 
   async markAllRead(): Promise<void> {
     return apiRequest<void>("/notifications/read-all", { method: "POST" });
+  },
+
+  // NOUVEAU
+  async markReadByType(types: NotificationType[]): Promise<void> {
+    const typesParam = types.join(",");
+    return apiRequest<void>(`/notifications/read-type?types=${typesParam}`, { method: "POST" });
   },
 };
