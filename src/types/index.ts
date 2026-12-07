@@ -26,28 +26,29 @@ export type RequestStatus =
   | 'EXPIRED'
   | 'COMPLETED';
 
-export interface Donation {
-  id: string;
-  title: string;
-  description: string;
-  category: CategoryType;
-  condition: ConditionType;
-  status: DonationStatus;
-  city: string;
-  neighborhood: string;
-  quantity: number;
-  images: string[];
-  createdAt: string;
-  donor: {
+  export interface Donation {
     id: string;
-    username: string;
+    title: string;
+    description: string;
+    category: CategoryType;
+    condition: ConditionType;
+    status: DonationStatus;
     city: string;
     neighborhood: string;
-    campusBadge?: string;
-  };
-  queueCount?: number;
-  currentPriorityExpiresAt?: string;
-}
+    quantity: number;
+    images: string[];
+    createdAt: string;
+    donor: {
+      id: string;
+      username: string;
+      city: string;
+      neighborhood: string;
+      campusBadge?: string;
+      avatarUrl?: string | null; 
+    };
+    queueCount?: number;
+    currentPriorityExpiresAt?: string;
+  }
 
 export interface Product {
   id: string;
@@ -104,14 +105,9 @@ export interface Conversation {
   donorName: string;
   beneficiaryId: string;
   beneficiaryName: string;
+  contactAvatarUrl?: string | null; 
   status: 'ACTIVE' | 'CONCLUDED';
   messages: ChatMessage[];
-  appointment?: {
-    date: string;
-    time: string;
-    location: string;
-    confirmed: boolean;
-  };
 }
 
 export interface UserProfile {

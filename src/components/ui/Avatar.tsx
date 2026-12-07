@@ -1,5 +1,8 @@
+import { formatImageUrl } from "@/services/donation.service";
+
 interface AvatarProps {
   name: string;
+  src?: string | null;
   size?: "sm" | "md" | "lg";
 }
 
@@ -9,12 +12,21 @@ const SIZES = {
   lg: "w-12 h-12 text-sm",
 };
 
-export default function Avatar({ name, size = "md" }: AvatarProps) {
+export default function Avatar({ name, src, size = "md" }: AvatarProps) {
   return (
     <div
-      className={`${SIZES[size]} shrink-0 rounded-full bg-[#e6f0ee] text-[#004e3e] font-semibold flex items-center justify-center`}
+      className={`${SIZES[size]} shrink-0 rounded-full bg-[#e6f0ee] text-[#004e3e] font-semibold flex items-center justify-center overflow-hidden`}
     >
-      {name.slice(0, 2).toUpperCase()}
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img 
+          src={formatImageUrl(src)} 
+          alt={name} 
+          className="w-full h-full object-cover" 
+        />
+      ) : (
+        name.slice(0, 2).toUpperCase()
+      )}
     </div>
   );
 }

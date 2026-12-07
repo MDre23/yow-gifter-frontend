@@ -35,11 +35,8 @@ export default function DonationDetailClient({ id, initialDonation, initialError
   const [currentRequestId, setCurrentRequestId] = useState<number | null>(null);
   const [currentUserId, setCurrentUserId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
-  
-  // État pour la pop-up personnalisée
   const [showCancelModal, setShowCancelModal] = useState(false);
 
-  // On vérifie uniquement le statut de l'utilisateur côté client
   useEffect(() => {
     let isMounted = true;
 
@@ -66,9 +63,7 @@ export default function DonationDetailClient({ id, initialDonation, initialError
             setQueuePosition(myReq.positionInQueue || 1);
           }
         }
-      } catch {
-        // L'utilisateur n'est peut-être pas connecté ou erreur réseau silencieuse
-      }
+      } catch {}
     }
 
     checkUserStatus();
@@ -150,7 +145,6 @@ export default function DonationDetailClient({ id, initialDonation, initialError
       <main className="flex-1 pt-24 pb-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-8">
           
-          {/* FIL D'ARIANE CORRIGÉ (Plus de retour vers /) */}
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-6">
             <Link href="/explorer" className="hover:text-emerald-700 transition-colors">Explorer les dons</Link>
             <span>/</span>
@@ -214,11 +208,17 @@ export default function DonationDetailClient({ id, initialDonation, initialError
                     timeLeft={timeLeft}
                     formatTime={formatTime}
                     onJoinQueue={handleJoinQueue}
-                    onCancelRequest={() => setShowCancelModal(true)} // On ouvre la pop-up
+                    onCancelRequest={() => setShowCancelModal(true)}
                     donationId={id}
                   />
                 )}
-                <DonorCard username={donation.donor.username} neighborhood={donation.donor.neighborhood} campusBadge={donation.donor.campusBadge} />
+                {/* On passe bien l'avatarUrl ici */}
+                <DonorCard 
+                  username={donation.donor.username} 
+                  avatarUrl={donation.donor.avatarUrl}
+                  neighborhood={donation.donor.neighborhood} 
+                  campusBadge={donation.donor.campusBadge} 
+                />
               </div>
             </div>
           </div>
@@ -226,7 +226,6 @@ export default function DonationDetailClient({ id, initialDonation, initialError
       </main>
       <Footer />
 
-      {/* POP-UP DE CONFIRMATION PERSONNALISÉE */}
       <ConfirmModal
         isOpen={showCancelModal}
         onClose={() => setShowCancelModal(false)}

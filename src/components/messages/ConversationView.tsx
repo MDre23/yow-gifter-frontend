@@ -3,7 +3,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { CalendarCheck } from "lucide-react";
-import Icon from "@/components/ui/Icon";
 import { formatNow, getParticipants } from "@/lib/chat";
 import type { ChatMessage, Conversation } from "@/types";
 import type { AppointmentItem } from "@/services/appointment.service";
@@ -32,8 +31,6 @@ export default function ConversationView({
   const { isDonor, myName, otherName, otherRole } = getParticipants(conversation, currentUserId);
 
   const [newMessage, setNewMessage] = useState("");
-  
-  // Correction ici : le formulaire est toujours FERMÉ au départ
   const [isEditing, setIsEditing] = useState(false);
 
   const handleSend = (e: React.FormEvent) => {
@@ -60,13 +57,13 @@ export default function ConversationView({
       isSystem: true,
     };
     onAddMessage(sysMsg);
-    setIsEditing(false); // On referme le formulaire après sauvegarde
+    setIsEditing(false);
   };
 
   return (
     <ChatWindow
       header={
-        <ChatHeader name={otherName} subtitle={otherRole} onBack={onBack}>
+        <ChatHeader name={otherName} avatarUrl={conversation.contactAvatarUrl} subtitle={otherRole} onBack={onBack}>
           {appointment && (
             <Link
               href="/rendez-vous"

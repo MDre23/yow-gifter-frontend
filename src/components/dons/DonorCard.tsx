@@ -1,13 +1,16 @@
 import { Shield } from "lucide-react";
+import { formatImageUrl } from "@/services/donation.service";
 
 interface DonorCardProps {
   username: string;
+  avatarUrl?: string | null;
   neighborhood: string;
   campusBadge?: string;
 }
 
 export default function DonorCard({
   username,
+  avatarUrl,
   neighborhood,
 }: DonorCardProps) {
   return (
@@ -17,8 +20,13 @@ export default function DonorCard({
           Proposé par
         </span>
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm">
-            {username.slice(0, 2).toUpperCase()}
+          <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-sm overflow-hidden">
+            {avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={formatImageUrl(avatarUrl)} alt={username} className="w-full h-full object-cover" />
+            ) : (
+              username.slice(0, 2).toUpperCase()
+            )}
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -36,7 +44,6 @@ export default function DonorCard({
         </div>
       </div>
 
-      {/* Garantie de confidentialité */}
       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] text-slate-500 flex items-start gap-2">
         <Shield className="w-3.5 h-3.5 text-slate-400 mt-0.5 shrink-0" />
         <span>

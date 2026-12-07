@@ -26,7 +26,8 @@ export default function ConversationListItem({
         isSelected ? "bg-slate-100" : "bg-white hover:bg-slate-50"
       }`}
     >
-      <Avatar name={otherName} />
+      {/* On passe l'avatarUrl ici */}
+      <Avatar name={otherName} src={conversation.contactAvatarUrl} />
       <div className="flex-1 min-w-0">
         <div className="flex items-baseline justify-between gap-2">
           <h4 className="text-sm font-semibold text-slate-900 truncate">{otherName}</h4>

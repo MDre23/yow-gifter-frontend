@@ -3,12 +3,13 @@ import Avatar from "@/components/ui/Avatar";
 
 interface ChatHeaderProps {
   name: string;
+  avatarUrl?: string | null; 
   subtitle?: string;
   onBack?: () => void;
   children?: ReactNode;
 }
 
-export default function ChatHeader({ name, subtitle, onBack, children }: ChatHeaderProps) {
+export default function ChatHeader({ name, avatarUrl, subtitle, onBack, children }: ChatHeaderProps) {
   return (
     <div className="px-2 sm:px-4 py-2.5 border-b border-slate-100 bg-white flex items-center justify-between gap-2 shrink-0">
       <div className="flex items-center gap-2.5 min-w-0">
@@ -33,7 +34,8 @@ export default function ChatHeader({ name, subtitle, onBack, children }: ChatHea
             </svg>
           </button>
         )}
-        <Avatar name={name} />
+        {/* On passe l'avatarUrl ici */}
+        <Avatar name={name} src={avatarUrl} />
         <div className="min-w-0">
           <h3 className="text-sm font-semibold text-slate-900 truncate">{name}</h3>
           {subtitle && (

@@ -9,7 +9,7 @@ import { authService } from "@/services/auth.service";
 import { conversationService, ConversationItem, MessageItem } from "@/services/conversation.service";
 import { donationService, formatImageUrl } from "@/services/donation.service";
 import { appointmentService, type AppointmentItem } from "@/services/appointment.service";
-import { notificationService } from "@/services/notification.service"; // NOUVEAU
+import { notificationService } from "@/services/notification.service";
 import type { ChatMessage, Conversation } from "@/types";
 import { ConversationList, ConversationView } from "@/components/messages";
 
@@ -43,29 +43,52 @@ export default function MessagesContent() {
         const [meResult, convResult, apptResult] = await Promise.allSettled([
           authService.getMe(), conversationService.getMyConversations(), appointmentService.getMine(),
         ]);
+        
         if (meResult.status === "fulfilled" && meResult.value?.id) setCurrentUserId(String(meResult.value.id));
+        
         if (apptResult.status === "fulfilled" && Array.isArray(apptResult.value)) {
           const map: Record<string, AppointmentItem> = {};
           for (const a of apptResult.value) map[String(a.conversationId)] = a;
           setAppointmentsByConv(map);
         }
+        
         const convList = convResult.status === "fulfilled" ? convResult.value : [];
         if (convList && Array.isArray(convList) && convList.length > 0) {
           setConversations(convList.map((item: ConversationItem) => ({
-            id: String(item.id), donationId: String(item.donationId), donationTitle: item.donationTitle,
-            donationImage: formatImageUrl(item.donationImageUrl), donorId: String(item.donorId || "donor"),
-            donorName: item.donorName || "Donateur", beneficiaryId: String(item.beneficiaryId || item.contact.id),
+            id: String(item.id), 
+            donationId: String(item.donationId), 
+            donationTitle: item.donationTitle,
+            donationImage: formatImageUrl(item.donationImageUrl), 
+            donorId: String(item.donorId || "donor"),
+            donorName: item.donorName || "Donateur", 
+            beneficiaryId: String(item.beneficiaryId || item.contact.id),
             beneficiaryName: item.beneficiaryName || item.contact.firstName || item.contact.username,
+            
+            // NOUVEAU : On récupère l'URL de l'avatar du contact
+            contactAvatarUrl: item.contact.avatarUrl, 
+            
             status: item.donationStatus === "GIVEN" ? "CONCLUDED" : "ACTIVE",
-            messages: item.lastMessage ? [{ id: `msg-last-${item.id}`, senderId: String(item.contact.id), senderName: item.contact.firstName || item.contact.username, text: item.lastMessage, timestamp: new Date(item.lastMessageAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }] : [],
+            messages: item.lastMessage ? [{ 
+              id: `msg-last-${item.id}`, 
+              senderId: String(item.contact.id), 
+              senderName: item.contact.firstName || item.contact.username, 
+              text: item.lastMessage, 
+              timestamp: new Date(item.lastMessageAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) 
+            }] : [],
           })));
-        } else setConversations([]);
-      } catch { setConversations([]); } finally { setLoading(false); }
+        } else {
+          setConversations([]);
+        }
+      } catch { 
+        setConversations([]); 
+      } finally { 
+        setLoading(false); 
+      }
     }
     loadData();
   }, []);
 
-  // NOUVEAU : Marquer les notifications de messages comme lues en ouvrant la page
+  // Marquer les notifications de messages comme lues en ouvrant la page
   useEffect(() => {
     notificationService.markReadByType(["NEW_MESSAGE"]).catch(() => {});
   }, []);
@@ -99,7 +122,9 @@ export default function MessagesContent() {
   }, [selectedId, currentUserId, mapMessages, updateConversation]);
 
   const handleSelect = async (id: string) => {
-    setClosedNotice(false); setActionError(null); setSelectedId(id);
+    setClosedNotice(false); 
+    setActionError(null); 
+    setSelectedId(id);
     try {
       const msgList = await conversationService.getMessages(id);
       if (Array.isArray(msgList)) updateConversation(id, (c) => ({ ...c, messages: mapMessages(msgList, currentUserId) }));
@@ -115,7 +140,9 @@ export default function MessagesContent() {
         ...c,
         messages: c.messages.map((m) => m.id === msg.id ? { ...m, id: String(saved.id), isDelivered: true, timestamp: new Date(saved.sentAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) } : m),
       }));
-    } catch (err: unknown) { setActionError(err instanceof Error ? err.message : "Impossible d'envoyer le message."); }
+    } catch (err: unknown) { 
+      setActionError(err instanceof Error ? err.message : "Impossible d'envoyer le message."); 
+    }
   };
 
   const handleSaveAppointment = async (conversationId: string, scheduledAtIso: string, location: string) => {
@@ -125,7 +152,8 @@ export default function MessagesContent() {
       setAppointmentsByConv((prev) => ({ ...prev, [conversationId]: saved }));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Impossible d'enregistrer le rendez-vous.";
-      setActionError(msg); throw err;
+      setActionError(msg); 
+      throw err;
     }
   };
 
@@ -134,28 +162,44 @@ export default function MessagesContent() {
       <div className="hidden lg:block shrink-0"><AppHeader /></div>
       <div className="flex-1 min-h-0 w-full lg:pt-20">
         <div className="h-full max-w-6xl w-full mx-auto bg-white lg:rounded-t-3xl lg:border lg:border-b-0 border-slate-200/70 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+          
           <div className={`lg:col-span-4 lg:border-r border-slate-100 min-h-0 h-full flex flex-col ${showChat ? "hidden lg:flex" : "flex"}`}>
             {loading ? (
               <div className="divide-y divide-slate-100" aria-busy="true">
                 {[0, 1, 2, 3].map((i) => (
                   <div key={i} className="flex items-center gap-3 px-4 py-3.5 animate-pulse">
                     <div className="w-11 h-11 rounded-full bg-slate-100" />
-                    <div className="flex-1 space-y-2"><div className="h-3 w-1/3 rounded-full bg-slate-100" /><div className="h-3 w-2/3 rounded-full bg-slate-100" /></div>
+                    <div className="flex-1 space-y-2">
+                      <div className="h-3 w-1/3 rounded-full bg-slate-100" />
+                      <div className="h-3 w-2/3 rounded-full bg-slate-100" />
+                    </div>
                   </div>
                 ))}
               </div>
-            ) : <ConversationList conversations={conversations} currentUserId={currentUserId} selectedId={selectedId} onSelect={handleSelect} />}
+            ) : (
+              <ConversationList conversations={conversations} currentUserId={currentUserId} selectedId={selectedId} onSelect={handleSelect} />
+            )}
           </div>
+
           <div className={`lg:col-span-8 min-h-0 h-full flex flex-col ${showChat ? "flex" : "hidden lg:flex"}`}>
             {actionError && <div role="alert" className="mx-3 mt-3 px-4 py-2.5 rounded-2xl bg-red-50 text-red-700 text-sm">{actionError}</div>}
             {selected ? (
-              <ConversationView key={selected.id} conversation={selected} appointment={appointmentsByConv[selected.id] ?? null} currentUserId={currentUserId} onBack={() => setSelectedId(null)} onAddMessage={(msg) => handleAddMessage(selected.id, msg)} onSaveAppointment={(iso, loc) => handleSaveAppointment(selected.id, iso, loc)} />
+              <ConversationView 
+                key={selected.id} 
+                conversation={selected} 
+                appointment={appointmentsByConv[selected.id] ?? null} 
+                currentUserId={currentUserId} 
+                onBack={() => setSelectedId(null)} 
+                onAddMessage={(msg) => handleAddMessage(selected.id, msg)} 
+                onSaveAppointment={(iso, loc) => handleSaveAppointment(selected.id, iso, loc)} 
+              />
             ) : closedNotice ? (
               <EmptyState icon={<CheckCircle2 className="w-6 h-6 opacity-70 text-emerald-700" />} title="Don remis avec succes" description="La conversation est cloturee." actionLabel="Retour aux conversations" onAction={() => setClosedNotice(false)} secondaryLabel="Explorer les dons" secondaryHref="/explorer" />
             ) : (
               <EmptyState title="Vos messages" description="Selectionnez une conversation pour fixer un rendez-vous." />
             )}
           </div>
+
         </div>
       </div>
     </div>

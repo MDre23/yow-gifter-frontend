@@ -3,9 +3,11 @@
 import Link from "next/link";
 import { MapPin, Pencil, Gift, PackageCheck } from "lucide-react";
 import { parseLocation } from "@/services/auth.service";
+import { formatImageUrl } from "@/services/donation.service";
 
 interface ProfileCardProps {
   username: string;
+  avatarUrl?: string | null;
   city: string;
   neighborhood: string;
   donationsCount: number;
@@ -14,6 +16,7 @@ interface ProfileCardProps {
 
 export default function ProfileCard({
   username,
+  avatarUrl,
   city,
   neighborhood,
   donationsCount,
@@ -24,8 +27,13 @@ export default function ProfileCard({
   return (
     <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6 mb-6">
       <div className="flex items-center gap-4">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full bg-[#004e3e] text-white font-semibold text-xl sm:text-2xl flex items-center justify-center">
-          {username.slice(0, 2).toUpperCase()}
+        <div className="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-full bg-[#004e3e] text-white font-semibold text-xl sm:text-2xl flex items-center justify-center overflow-hidden">
+          {avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={formatImageUrl(avatarUrl)} alt={username} className="w-full h-full object-cover" />
+          ) : (
+            username.slice(0, 2).toUpperCase()
+          )}
         </div>
 
         <div className="flex-1 min-w-0">
