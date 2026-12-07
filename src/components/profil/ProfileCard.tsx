@@ -1,5 +1,8 @@
+"use client";
+
 import Link from "next/link";
 import { MapPin, Pencil, Gift, PackageCheck } from "lucide-react";
+import { parseLocation } from "@/services/auth.service";
 
 interface ProfileCardProps {
   username: string;
@@ -16,6 +19,8 @@ export default function ProfileCard({
   donationsCount,
   receivedCount,
 }: ProfileCardProps) {
+  const location = parseLocation(city, neighborhood);
+
   return (
     <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6 mb-6">
       <div className="flex items-center gap-4">
@@ -27,7 +32,7 @@ export default function ProfileCard({
           <h1 className="text-xl font-bold text-slate-900 truncate">{username}</h1>
           <p className="flex items-center gap-1 text-sm text-slate-500 mt-0.5 truncate">
             <MapPin className="w-3.5 h-3.5 shrink-0" />
-            {neighborhood}, {city}
+            {location.neighborhood}, {location.city}
           </p>
         </div>
 

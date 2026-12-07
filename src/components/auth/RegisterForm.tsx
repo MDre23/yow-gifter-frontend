@@ -1,28 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
-import { User, Phone, Mail, MapPin, Key, Eye, EyeOff, Check } from "lucide-react";
-
-const cities = [
-  "Yaoundé", "Douala", "Bafoussam", "Garoua", "Maroua", "Bamenda",
-  "Ngaoundéré", "Bertoua", "Ebolowa", "Kribi", "Limbe", "Buea", "Dschang", "Foumban", "Kumba",
-] as const;
-
-const neighborhoodsByCity: Record<string, string[]> = {
-  Yaoundé: [
-    "Melen", "Ngoa-Ekellé", "Bastos", "Biyem-Assi", "Essos", "Mvog-Ada",
-    "Mvog-Mbi", "Mokolo", "Elig-Edzoa", "Nlongkak", "Omnisport", "Emana",
-    "Etoudi", "Odza", "Nkoldongo", "Mimboman", "Simbock", "Ahala", "Nkolbisson", "Obili",
-  ],
-  Douala: [
-    "Akwa", "Bonanjo", "Bonapriso", "Deido", "New-Bell", "Bassa",
-    "Makepe", "Logbessou", "Yassa", "Bonamoussadi", "Kotto", "PK 8", "PK 11", "Cité des Palmiers",
-  ],
-  default: ["Centre-ville", "Quartier résidentiel", "Autre"],
-};
+import { User, Phone, Mail, Key, Eye, EyeOff, Check } from "lucide-react";
+import LocationSelector from "@/components/ui/LocationSelector";
 
 const LIMITS = {
   username: { min: 3, max: 30 },
@@ -74,11 +57,6 @@ export default function RegisterForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-
-  const neighborhoods = useMemo(
-    () => neighborhoodsByCity[selectedCity] || neighborhoodsByCity.default,
-    [selectedCity]
-  );
 
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
@@ -141,7 +119,6 @@ export default function RegisterForm() {
           </div>
         )}
 
-        {/* Nom d'utilisateur / Association */}
         <div>
           <label className={labelClass}>Nom d&apos;utilisateur (ou nom de l&apos;association)</label>
           <div className="relative">
@@ -163,7 +140,6 @@ export default function RegisterForm() {
           {fieldErrors.username && <p className={errorText}>{fieldErrors.username}</p>}
         </div>
 
-        {/* Âge & Téléphone */}
         <div className="grid grid-cols-3 gap-2.5">
           <div>
             <label className={labelClass}>Âge</label>
@@ -200,7 +176,6 @@ export default function RegisterForm() {
           </div>
         </div>
 
-        {/* Email */}
         <div>
           <label className={labelClass}>Adresse e-mail</label>
           <div className="relative">
@@ -219,48 +194,17 @@ export default function RegisterForm() {
           {fieldErrors.email && <p className={errorText}>{fieldErrors.email}</p>}
         </div>
 
-        {/* Ville & Quartier */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <div>
-            <label className={labelClass}>Ville</label>
-            <div className="relative">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
-              <select
-                required
-                value={selectedCity}
-                onChange={(e) => {
-                  const city = e.target.value;
-                  setSelectedCity(city);
-                  const list = neighborhoodsByCity[city] || neighborhoodsByCity.default;
-                  setNeighborhood(list[0] ?? "");
-                }}
-                className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533] appearance-none"
-              >
-                {cities.map((city) => (
-                  <option key={city} value={city}>{city}</option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className={labelClass}>Quartier</label>
-            <select
-              required
-              value={neighborhood}
-              onChange={(e) => setNeighborhood(e.target.value)}
-              className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#1A8766]/30 focus:border-[#0A4533]"
-            >
-              <option value="">Sélectionner</option>
-              {neighborhoods.map((n) => (
-                <option key={n} value={n}>{n}</option>
-              ))}
-            </select>
-            {fieldErrors.neighborhood && <p className={errorText}>{fieldErrors.neighborhood}</p>}
-          </div>
+        {/* LE NOUVEAU SELECTEUR DE LOCALISATION */}
+        <div>
+          <LocationSelector
+            city={selectedCity}
+            neighborhood={neighborhood}
+            onChangeCity={setSelectedCity}
+            onChangeNeighborhood={setNeighborhood}
+          />
+          {fieldErrors.neighborhood && <p className={errorText}>{fieldErrors.neighborhood}</p>}
         </div>
 
-        {/* Mot de passe */}
         <div>
           <label className={labelClass}>Créer un mot de passe</label>
           <div className="relative">
@@ -288,7 +232,6 @@ export default function RegisterForm() {
           {fieldErrors.password && <p className={errorText}>{fieldErrors.password}</p>}
         </div>
 
-        {/* Charte */}
         <label className="flex items-start gap-2 cursor-pointer select-none">
           <input
             type="checkbox"

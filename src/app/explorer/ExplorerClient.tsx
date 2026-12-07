@@ -17,27 +17,35 @@ export default function ExplorerClient({ initialDonations, initialError, current
   const [donations] = useState<Donation[]>(initialDonations);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("Tous");
+  const [selectedCity, setSelectedCity] = useState<string>("all");
   const [selectedCondition, setSelectedCondition] = useState<string>("all");
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [showFilters, setShowFilters] = useState(false);
 
-  const activeFiltersCount = [selectedCondition !== "all", selectedNeighborhood !== "all", selectedStatus !== "all"].filter(Boolean).length;
+  const activeFiltersCount = [
+    selectedCity !== "all", 
+    selectedCondition !== "all", 
+    selectedNeighborhood !== "all", 
+    selectedStatus !== "all"
+  ].filter(Boolean).length;
 
   const filteredDonations = useMemo(() => {
     return donations.filter((item) => {
       if (searchQuery && !item.title.toLowerCase().includes(searchQuery.toLowerCase()) && !item.description.toLowerCase().includes(searchQuery.toLowerCase())) return false;
       if (selectedCategory !== "Tous" && item.category !== selectedCategory) return false;
+      if (selectedCity !== "all" && item.city !== selectedCity) return false;
       if (selectedCondition !== "all" && item.condition !== selectedCondition) return false;
-      if (selectedNeighborhood !== "all" && !item.neighborhood.toLowerCase().includes(selectedNeighborhood.toLowerCase())) return false;
+      if (selectedNeighborhood !== "all" && item.neighborhood !== selectedNeighborhood) return false;
       if (selectedStatus !== "all" && item.status !== selectedStatus) return false;
       return true;
     });
-  }, [donations, searchQuery, selectedCategory, selectedCondition, selectedNeighborhood, selectedStatus]);
+  }, [donations, searchQuery, selectedCategory, selectedCity, selectedCondition, selectedNeighborhood, selectedStatus]);
 
   const handleResetFilters = () => {
     setSearchQuery("");
     setSelectedCategory("Tous");
+    setSelectedCity("all");
     setSelectedCondition("all");
     setSelectedNeighborhood("all");
     setSelectedStatus("all");
@@ -51,13 +59,11 @@ export default function ExplorerClient({ initialDonations, initialError, current
         </div>
       )}
 
-      {/* EN-TÊTE DE PAGE (Sans le gros bloc) */}
       <div className="pt-2 pb-6">
         <ExplorerBanner searchQuery={searchQuery} onChangeSearch={setSearchQuery} />
         <CategoryPills selectedCategory={selectedCategory} totalCount={totalElements} onSelectCategory={setSelectedCategory} />
       </div>
 
-      {/* BARRE DE FILTRES (Fine, sticky, sans lourdeur) */}
       <div className="sticky top-16 z-30 bg-[#f8fafc]/95 backdrop-blur-md border-y border-slate-200/60 py-3 mb-6 -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           <button
@@ -79,12 +85,13 @@ export default function ExplorerClient({ initialDonations, initialError, current
           </div>
         </div>
 
-        {/* Conteneur des filtres */}
         <div className={`mt-3 ${showFilters ? "block" : "hidden"} md:block`}>
           <FilterBar
+            selectedCity={selectedCity}
             selectedCondition={selectedCondition}
             selectedNeighborhood={selectedNeighborhood}
             selectedStatus={selectedStatus}
+            onChangeCity={setSelectedCity}
             onChangeCondition={setSelectedCondition}
             onChangeNeighborhood={setSelectedNeighborhood}
             onChangeStatus={setSelectedStatus}
@@ -97,7 +104,6 @@ export default function ExplorerClient({ initialDonations, initialError, current
         </div>
       </div>
 
-      {/* GRILLE DE DONS */}
       <DonationGrid items={filteredDonations} onResetFilters={handleResetFilters} />
 
       <Pagination currentPage={currentPage} totalPages={totalPages} basePath="/explorer" />

@@ -124,13 +124,13 @@ export default function ProfilPage() {
 
       <main className="flex-1 pt-20 sm:pt-24 pb-10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          <ProfileCard
-            username={displayName || "Mon profil"}
-            city={profile?.city || "Yaoundé"}
-            neighborhood={profile?.neighborhood || "Melen"}
-            donationsCount={myDonations.length}
-            receivedCount={myRequests.filter((r) => r.status === "COMPLETED").length}
-          />
+        <ProfileCard
+  username={displayName || "Mon profil"}
+  city={profile?.city || "Yaoundé"} 
+  neighborhood={profile?.neighborhood || "Melen"} 
+  donationsCount={myDonations.length}
+  receivedCount={myRequests.filter((r) => r.status === "COMPLETED").length}
+/>
 
           <ProfileTabs
             activeTab={activeTab}

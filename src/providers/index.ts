@@ -1,5 +1,2 @@
-// src/providers/index.ts
-export {
-    NotificationProvider,
-    useNotifications,
-  } from "./NotificationProvider";
+export { NotificationProvider, useNotifications } from "./NotificationProvider";
+export { ToastProvider, useToast } from "./ToastProvider"; // NOUVEAU

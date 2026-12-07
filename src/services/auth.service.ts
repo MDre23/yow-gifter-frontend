@@ -22,14 +22,31 @@ export interface AuthResponse {
   user: UserProfile;
 }
 
+export function parseLocation(cityStr?: string | null, neighborhoodStr?: string | null) {
+  const defaultCity = cityStr || "Yaoundé";
+  const defaultNeighborhood = neighborhoodStr || "Melen";
+
+  if (defaultNeighborhood.includes(" - ")) {
+    const parts = defaultNeighborhood.split(" - ");
+    return {
+      city: parts[0].trim(),
+      neighborhood: parts[1].trim(),
+    };
+  }
+
+  return {
+    city: defaultCity,
+    neighborhood: defaultNeighborhood,
+  };
+}
+
 let pendingMe: { token: string | null; promise: Promise<UserProfile> } | null = null;
 
 export const authService = {
-  // On accepte un email OU un username
   async login(identifier: string, password: string): Promise<AuthResponse> {
     const data = await apiRequest<AuthResponse>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email: identifier, password }), // Le backend attend le champ "email"
+      body: JSON.stringify({ email: identifier, password }),
     });
 
     if (typeof window !== "undefined") {
@@ -84,6 +101,16 @@ export const authService = {
     return apiRequest<UserProfile>("/users/me", {
       method: "PUT",
       body: JSON.stringify(data),
+    });
+  },
+
+  async uploadAvatar(file: File): Promise<UserProfile> {
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    return apiRequest<UserProfile>("/users/me/avatar", {
+      method: "POST",
+      body: formData,
     });
   },
 

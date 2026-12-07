@@ -1,13 +1,18 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { User, Camera } from "lucide-react";
+import { User, Camera, Loader2 } from "lucide-react";
 import { authService } from "@/services/auth.service";
+import { formatImageUrl } from "@/services/donation.service";
+import { compressImage } from "@/lib/image-compressor";
+import { useToast } from "@/providers";
 
 export default function AvatarIdentityCard() {
+  const toast = useToast();
   const [userName, setUserName] = useState("");
   const [email, setEmail] = useState("");
   const [avatar, setAvatar] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     authService
@@ -16,7 +21,7 @@ export default function AvatarIdentityCard() {
         if (!me) return;
         setUserName(me.firstName ? `${me.firstName} ${me.lastName || ""}`.trim() : me.username);
         setEmail(me.email);
-        if (me.avatarUrl) setAvatar(me.avatarUrl);
+        if (me.avatarUrl) setAvatar(formatImageUrl(me.avatarUrl));
       })
       .catch(() => {
         setUserName(localStorage.getItem("yg_username") || "");
@@ -24,9 +29,28 @@ export default function AvatarIdentityCard() {
       });
   }, []);
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setAvatar(URL.createObjectURL(e.target.files[0]));
+      const file = e.target.files[0];
+      setUploading(true);
+      
+      try {
+        const compressedFile = await compressImage(file, 400, 0.8);
+        const previewUrl = URL.createObjectURL(compressedFile);
+        setAvatar(previewUrl);
+        
+        const updated = await authService.uploadAvatar(compressedFile);
+        if (updated.avatarUrl) {
+          setAvatar(formatImageUrl(updated.avatarUrl));
+        }
+        toast.success("Photo de profil mise à jour !");
+        URL.revokeObjectURL(previewUrl);
+      } catch {
+        toast.error("Erreur lors de l'upload de la photo de profil.");
+        authService.getMe().then(me => setAvatar(me.avatarUrl ? formatImageUrl(me.avatarUrl) : null));
+      } finally {
+        setUploading(false);
+      }
     }
   };
 
@@ -40,6 +64,11 @@ export default function AvatarIdentityCard() {
           ) : (
             <User className="w-9 h-9" strokeWidth={1.5} />
           )}
+          {uploading && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <Loader2 className="w-6 h-6 text-white animate-spin" />
+            </div>
+          )}
         </div>
         <label
           htmlFor="avatar-input"
@@ -48,7 +77,7 @@ export default function AvatarIdentityCard() {
         >
           <Camera className="w-4 h-4" />
         </label>
-        <input id="avatar-input" type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleAvatarChange} />
+        <input id="avatar-input" type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleAvatarChange} disabled={uploading} />
       </div>
 
       <div className="min-w-0">
