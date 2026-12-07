@@ -35,6 +35,7 @@ async function ExplorerData({ page }: { page: number }) {
           username: item.donor.firstName || item.donor.username,
           city: item.donor.city,
           neighborhood: item.donor.neighborhood,
+          avatarUrl: item.donor.avatarUrl, // <-- AJOUT ICI
         },
         queueCount: item.waitingRequestsCount,
       }));

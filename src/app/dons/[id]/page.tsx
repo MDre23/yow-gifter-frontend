@@ -9,7 +9,6 @@ async function DonationDetailContent({ params }: { params: Promise<{ id: string 
   let initialError = false;
 
   try {
-    // 1. LE SERVEUR FETCH LE DON ICI
     const live = await donationService.getDonationById(id);
     if (live) {
       initialDonation = {
@@ -30,6 +29,7 @@ async function DonationDetailContent({ params }: { params: Promise<{ id: string 
           city: live.donor.city,
           neighborhood: live.donor.neighborhood,
           campusBadge: live.donor.isVerified ? "Membre vérifié" : undefined,
+          avatarUrl: live.donor.avatarUrl, // <-- AJOUT ICI
         },
         queueCount: live.waitingRequestsCount,
       };
