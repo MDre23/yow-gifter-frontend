@@ -195,7 +195,7 @@ export default function DonationDetailClient({ id, initialDonation, initialError
                     </p>
                     {donation.status === "RESERVED" && (
                       <Link
-                        href="/messages"
+                        href={`/messages?donation=${id}`}
                         className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition-all"
                       >
                         <MessageSquare className="w-4 h-4" />
@@ -212,6 +212,7 @@ export default function DonationDetailClient({ id, initialDonation, initialError
                     formatTime={formatTime}
                     onJoinQueue={handleJoinQueue}
                     onCancelRequest={handleCancelRequest}
+                    donationId={id} // <-- Ajout crucial ici
                   />
                 )}
                 <DonorCard username={donation.donor.username} neighborhood={donation.donor.neighborhood} campusBadge={donation.donor.campusBadge} />

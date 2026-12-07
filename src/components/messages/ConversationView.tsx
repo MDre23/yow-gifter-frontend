@@ -32,7 +32,9 @@ export default function ConversationView({
   const { isDonor, myName, otherName, otherRole } = getParticipants(conversation, currentUserId);
 
   const [newMessage, setNewMessage] = useState("");
-  const [isEditing, setIsEditing] = useState(!appointment);
+  
+  // Correction ici : le formulaire est toujours FERMÉ au départ
+  const [isEditing, setIsEditing] = useState(false);
 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
@@ -58,6 +60,7 @@ export default function ConversationView({
       isSystem: true,
     };
     onAddMessage(sysMsg);
+    setIsEditing(false); // On referme le formulaire après sauvegarde
   };
 
   return (

@@ -11,6 +11,7 @@ interface FifoQueueSectionProps {
   formatTime: (seconds: number) => string;
   onJoinQueue: () => void;
   onCancelRequest: () => void;
+  donationId?: string; 
 }
 
 export default function FifoQueueSection({
@@ -21,7 +22,11 @@ export default function FifoQueueSection({
   formatTime,
   onJoinQueue,
   onCancelRequest,
+  donationId,
 }: FifoQueueSectionProps) {
+  // On prépare le lien de redirection avec l'ID du don
+  const messagesLink = donationId ? `/messages?donation=${donationId}` : "/messages";
+
   return (
     <div className="rounded-2xl border p-5 transition-all bg-slate-50 border-slate-200">
       
@@ -43,7 +48,7 @@ export default function FifoQueueSection({
 
           <div className="pt-2 flex flex-col gap-2">
             <Link
-              href="/messages"
+              href={messagesLink}
               className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition-all"
             >
               <MessageSquare className="w-4 h-4" />
