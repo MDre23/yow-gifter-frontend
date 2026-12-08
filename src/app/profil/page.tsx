@@ -90,6 +90,7 @@ export default function ProfilPage() {
       <AppHeader />
       <main className="flex-1 pt-20 sm:pt-24 pb-10">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
+          {/* ON PASSE L'AVATAR ICI */}
           <ProfileCard
             username={displayName || "Mon profil"}
             avatarUrl={profile?.avatarUrl}
@@ -99,6 +100,7 @@ export default function ProfilPage() {
             receivedCount={myRequests.filter((r) => r.status === "COMPLETED").length}
           />
           <ProfileTabs activeTab={activeTab} donationsCount={myDonations.length} requestsCount={myRequests.length} onSelectTab={setActiveTab} />
+          
           {loading ? (
             <div className="space-y-3" aria-busy="true">
               {[0, 1, 2].map((i) => (

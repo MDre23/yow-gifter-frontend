@@ -212,7 +212,7 @@ export default function DonationDetailClient({ id, initialDonation, initialError
                     donationId={id}
                   />
                 )}
-                {/* On passe bien l'avatarUrl ici */}
+                {/* ON PASSE L'AVATAR ICI */}
                 <DonorCard 
                   username={donation.donor.username} 
                   avatarUrl={donation.donor.avatarUrl}
