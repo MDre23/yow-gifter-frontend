@@ -4,12 +4,12 @@ import withSerwistInit from "@serwist/next";
 const withSerwist = withSerwistInit({
   swSrc: "src/app/sw.ts",
   swDest: "public/sw.js",
-  disable: process.env.NODE_ENV === "development",
+  disable: process.env.NODE_ENV === "development", // Normal : on ne teste pas le SW en dev
+  register: true, // <--- S'assure que le SW s'enregistre automatiquement
   additionalPrecacheEntries: [],
 });
 
 const nextConfig: NextConfig = {
-  // Ajout pour satisfaire Next.js 16 et Turbopack
   turbopack: {},
   images: {
     remotePatterns: [

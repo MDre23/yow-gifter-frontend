@@ -5,10 +5,11 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'Yow Gifter',
     short_name: 'YowGifter',
     description: 'Don libre & réemploi citoyen',
-    start_url: '/',
+    start_url: '/?source=pwa', // <--- Modifié pour Chrome
     display: 'standalone',
-    background_color: '#0c996e', 
-    theme_color: '#0A4533',      
+    background_color: '#07241B', // Assorti à ton thème sombre
+    theme_color: '#07241B',      
+    orientation: 'portrait',
     icons: [
       {
         src: '/web-app-manifest-192x192.png',
@@ -35,16 +36,15 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable',
       },
     ],
-    // Optionnel : Ajout de captures d'écran pour corriger les 2 avertissements en haut
     screenshots: [
       {
-        src: '/images/image3.png', // Remplace par une vraie capture d'écran de ton app mobile
+        src: '/images/image3.png',
         sizes: '1080x1920',
         type: 'image/png',
         form_factor: 'narrow',
       },
       {
-        src: '/images/image3.png', // Remplace par une capture de l'écran PC
+        src: '/images/image3.png',
         sizes: '1920x1080',
         type: 'image/png',
         form_factor: 'wide',
