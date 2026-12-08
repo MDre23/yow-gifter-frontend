@@ -118,7 +118,7 @@ export default function ChristmasDecorations() {
           images={snowImages}
           snowflakeCount={snowflakeCount} // ⬅️ Utilise le state dynamique ici
           radius={[8.0, 15.0]}
-          speed={[1.1, 0.9]}
+          speed={[1.2, 1.2]}
           wind={[-0.2, 0.2]}
           changeFrequency={200}
           style={{ pointerEvents: "none" }}
