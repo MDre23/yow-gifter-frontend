@@ -142,7 +142,7 @@ export default function Hero() {
             fill
             priority
             sizes="100vw"
-            className="object-cover object-center opacity-25"
+            className="object-cover object-center "
           />
           <div className="absolute inset-0 bg-gradient-to-r from-[#256D56] via-[#2D7D63]/75 to-[#3A9450]/45
 
