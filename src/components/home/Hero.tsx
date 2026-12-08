@@ -144,7 +144,8 @@ export default function Hero() {
             sizes="100vw"
             className="object-cover object-center opacity-25"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#134737] via-[#134737]/75 to-[#185C28]/50
+          <div className="absolute inset-0 bg-gradient-to-r from-[#256D56] via-[#2D7D63]/75 to-[#3A9450]/45
+
 " />
         </div>
 
