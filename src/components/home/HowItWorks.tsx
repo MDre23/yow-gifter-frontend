@@ -1,39 +1,95 @@
-import { Camera, Scale, MessageCircle, Handshake, Check } from 'lucide-react';
+"use client";
+
+import { Camera, Scale, MessageCircle, Handshake } from "lucide-react";
+import { useUiPreferences } from "@/providers";
 
 export default function HowItWorks() {
-  const steps = [
-    { num: '01', icon: Camera, title: 'Publiez en 2 minutes', desc: 'Photos et description simple, précisez votre zone approximative (ex: Melen, Bastos, Biyem-Assi).', badge: 'Aucune adresse exacte requise' },
-    { num: '02', icon: Scale, title: 'Attribution équitable', desc: "Attribution transparente et directe selon l'ordre des demandes. Aucun favoritisme ni négociation marchande.", badge: 'Clarté pour chaque participant' },
-    { num: '03', icon: MessageCircle, title: 'Messagerie sécurisée', desc: "Échange privé et bienveillant entre donateur et bénéficiaire pour convenir facilement d'un rendez-vous.", badge: 'Numéro privé préservé' },
-    { num: '04', icon: Handshake, title: 'Remise en main propre', desc: 'Rencontre conviviale dans un lieu public convenu. L\'annonce est ensuite simplement clôturée.', badge: 'Zéro FCFA échangé', highlight: true },
-  ];
+  const { lang } = useUiPreferences();
+
+  const steps =
+    lang === "fr"
+      ? [
+          {
+            num: "01",
+            icon: Camera,
+            title: "Publiez",
+            desc: "Une photo, un titre et votre quartier.",
+          },
+          {
+            num: "02",
+            icon: Scale,
+            title: "File équitable",
+            desc: "Premier demandeur, premier servi.",
+          },
+          {
+            num: "03",
+            icon: MessageCircle,
+            title: "Échangez",
+            desc: "Fixez un rendez-vous en messagerie privée.",
+          },
+          {
+            num: "04",
+            icon: Handshake,
+            title: "Remettez",
+            desc: "Validez la remise par QR code. 0 FCFA.",
+          },
+        ]
+      : [
+          {
+            num: "01",
+            icon: Camera,
+            title: "Post",
+            desc: "A photo, a title, and your neighborhood.",
+          },
+          {
+            num: "02",
+            icon: Scale,
+            title: "Fair queue",
+            desc: "First requester, first served.",
+          },
+          {
+            num: "03",
+            icon: MessageCircle,
+            title: "Chat",
+            desc: "Schedule a pickup in private messaging.",
+          },
+          {
+            num: "04",
+            icon: Handshake,
+            title: "Hand over",
+            desc: "Confirm the handoff via QR code. 0 FCFA.",
+          },
+        ];
 
   return (
-    <section className="py-16 bg-white" id="comment-ca-marche">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-16">
-          <h2 className="text-2xl lg:text-3xl text-slate-900 mt-1 font-bold">Le cycle de don en 4 étapes simples</h2>
-          <p className="text-sm text-slate-600 mt-2">Pensé pour éliminer les spéculations et préserver la tranquillité des donateurs et demandeurs.</p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {steps.map((s, idx) => {
+    <section
+      className="py-16 bg-[#FAFAFA] dark:bg-[#0B0E0D] border-b border-[#E5E7E6] dark:border-[#262F2B]"
+      id="comment-ca-marche"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="font-heading text-2xl sm:text-3xl font-bold text-[#111312] dark:text-[#F1F4F2] mb-10">
+          {lang === "fr" ? "Comment ça marche" : "How it works"}
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {steps.map((s) => {
             const Icon = s.icon;
             return (
-              <div key={idx} className="bg-slate-50/70 border border-slate-100 p-6 rounded-2xl shadow-xs flex flex-col justify-between">
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <span className="text-2xl font-bold text-emerald-600/30">{s.num}</span>
-                    <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center p-2 text-emerald-600">
-                      <Icon className="w-5 h-5" />
-                    </div>
+              <div key={s.num} className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-[10px] bg-[#EFF5F1] dark:bg-[#0F1915] text-[#0A5C46] dark:text-[#10B981] flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" strokeWidth={1.9} />
                   </div>
-                  <h3 className="text-base text-slate-900 font-semibold mb-1">{s.title}</h3>
-                  <p className="text-xs text-slate-500">{s.desc}</p>
+                  <span className="text-xs font-medium text-[#5A615E] dark:text-[#A1ABA6]">
+                    {s.num}
+                  </span>
                 </div>
-                <div className={`mt-4 pt-2 text-xs flex items-center gap-1.5 ${s.highlight ? 'text-emerald-700 font-bold' : 'text-slate-400'}`}>
-                  <Check className="w-3.5 h-3.5 opacity-70" />
-                  <span>{s.badge}</span>
-                </div>
+                <h3 className="font-heading text-base font-semibold text-[#111312] dark:text-[#F1F4F2]">
+                  {s.title}
+                </h3>
+                <p className="text-sm text-[#5A615E] dark:text-[#A1ABA6] leading-relaxed">
+                  {s.desc}
+                </p>
               </div>
             );
           })}

@@ -1,19 +1,31 @@
 "use client";
 
 import LocationSelector from "@/components/ui/LocationSelector";
+import { useUiPreferences } from "@/providers";
 
 interface LocationSectionProps {
   city: string;
   neighborhood: string;
-  onChangeCity: (val: string) => void; // NOUVEAU
+  onChangeCity: (val: string) => void;
   onChangeNeighborhood: (val: string) => void;
 }
 
-export default function LocationSection({ city, neighborhood, onChangeCity, onChangeNeighborhood }: LocationSectionProps) {
+export default function LocationSection({
+  city,
+  neighborhood,
+  onChangeCity,
+  onChangeNeighborhood,
+}: LocationSectionProps) {
+  const { lang } = useUiPreferences();
+
   return (
-    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6">
-      <h2 className="text-base font-semibold text-slate-900">Lieu de retrait</h2>
-      <p className="text-xs text-slate-500 mt-0.5 mb-4">Seul le quartier est affiché publiquement sur l&apos;annonce.</p>
+    <section className="pt-6 border-t border-[#E5E7E6] dark:border-[#262F2B]">
+      <h2 className="text-sm font-semibold text-[#111312] dark:text-[#F1F4F2]">
+        {lang === "fr" ? "Lieu de retrait" : "Pickup location"}
+      </h2>
+      <p className="text-xs text-[#5A615E] dark:text-[#A1ABA6] mt-0.5 mb-4">
+        {lang === "fr" ? "Seul le quartier est affiché." : "Only the neighborhood is shown."}
+      </p>
 
       <LocationSelector
         city={city}

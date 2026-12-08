@@ -65,33 +65,32 @@ export default function PersonalInfoForm() {
     }
   };
 
-  const input = "w-full h-11 px-4 rounded-2xl bg-[#f4f6f5] text-slate-900 text-sm border border-transparent focus:bg-white focus:outline-none focus:border-[#004e3e] focus:ring-2 focus:ring-[#004e3e]/15 transition-colors";
-  const label = "block text-sm font-medium text-slate-700 mb-1.5";
+  const input =
+    "w-full h-10 px-3.5 rounded-[12px] bg-[#FFFFFF] dark:bg-[#141917] text-[#111312] dark:text-[#F1F4F2] text-sm border border-[#E5E7E6] dark:border-[#262F2B] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] transition-colors";
+  const label = "block text-xs font-medium text-[#111312] dark:text-[#F1F4F2] mb-1.5";
 
   return (
-    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6">
-      <h2 className="text-base font-semibold text-slate-900 mb-5">Informations</h2>
-      <form onSubmit={handleSubmit} className="space-y-5">
-        <div>
-          <label htmlFor="pf-username" className={label}>Nom d&apos;utilisateur / Association</label>
-          <input id="pf-username" type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className={input} />
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label htmlFor="pf-first" className={label}>Prénom (optionnel)</label>
-            <input id="pf-first" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} />
+    <section>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="grid grid-cols-3 gap-3">
+          <div className="col-span-2">
+            <label htmlFor="pf-username" className={label}>Nom d&apos;utilisateur</label>
+            <input id="pf-username" type="text" required value={username} onChange={(e) => setUsername(e.target.value)} className={input} />
           </div>
-          <div>
-            <label htmlFor="pf-last" className={label}>Nom (optionnel)</label>
-            <input id="pf-last" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label htmlFor="pf-age" className={label}>Âge</label>
             <input id="pf-age" type="number" min={16} max={100} value={age} onChange={(e) => setAge(parseInt(e.target.value) || 18)} className={input} />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label htmlFor="pf-first" className={label}>Prénom</label>
+            <input id="pf-first" type="text" value={firstName} onChange={(e) => setFirstName(e.target.value)} className={input} />
+          </div>
+          <div>
+            <label htmlFor="pf-last" className={label}>Nom</label>
+            <input id="pf-last" type="text" value={lastName} onChange={(e) => setLastName(e.target.value)} className={input} />
           </div>
         </div>
 
@@ -101,23 +100,23 @@ export default function PersonalInfoForm() {
 
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="pf-bio" className="text-sm font-medium text-slate-700">Bio</label>
-            <span className="text-xs text-slate-400">{bio.length}/300</span>
+            <label htmlFor="pf-bio" className="text-xs font-medium text-[#111312] dark:text-[#F1F4F2]">Bio</label>
+            <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">{bio.length}/300</span>
           </div>
-          <textarea id="pf-bio" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} className={`${input} h-auto py-3 resize-none`} />
+          <textarea id="pf-bio" rows={3} maxLength={300} value={bio} onChange={(e) => setBio(e.target.value)} className={`${input} h-auto py-2.5 resize-none`} />
         </div>
 
         {saved && (
-          <p role="status" className="flex items-center gap-2 text-sm text-emerald-700">
+          <p role="status" className="flex items-center gap-2 text-xs font-medium text-[#0A5C46] dark:text-[#10B981]">
             <Check className="w-4 h-4" /> Modifications enregistrées
           </p>
         )}
 
-        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
-          <button type="button" onClick={() => router.push("/profil")} className="h-12 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer">
+        <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
+          <button type="button" onClick={() => router.push("/profil")} className="h-10 px-4 rounded-[12px] text-sm font-medium text-[#5A615E] dark:text-[#A1ABA6] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] transition-colors cursor-pointer">
             Annuler
           </button>
-          <button type="submit" disabled={loading} className="h-12 px-7 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60">
+          <button type="submit" disabled={loading} className="h-10 px-6 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60">
             {loading ? "Enregistrement…" : "Enregistrer"}
           </button>
         </div>

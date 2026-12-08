@@ -4,26 +4,55 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
-  Menu, X, Search, Compass, ClipboardList, MessageSquare, CalendarCheck, PlusCircle,
+  Menu,
+  X,
+  Compass,
+  ClipboardList,
+  MessageSquare,
+  CalendarCheck,
+  PlusCircle,
 } from "lucide-react";
 import { ApiError } from "@/services/api";
 import { authService } from "@/services/auth.service";
-import { formatImageUrl } from "@/services/donation.service"; // NOUVEAU
-import { useNotifications } from "@/providers";
+import { formatImageUrl } from "@/services/donation.service";
+import { useNotifications, useUiPreferences } from "@/providers";
 import SantaHat from "@/components/ui/SantaHat";
+import AccessibilityControls from "@/components/layout/AccessibilityControls";
 
 export default function AppHeader() {
   const [isOpen, setIsOpen] = useState(false);
-  const [search, setSearch] = useState("");
-  // NOUVEAU : On ajoute avatarUrl dans l'état
-  const [currentUser, setCurrentUser] = useState<{ name: string; location: string; avatarUrl?: string | null }>({ 
-    name: "Mon Compte", 
-    location: "Yaounde" 
+  const [currentUser, setCurrentUser] = useState<{
+    name: string;
+    location: string;
+    avatarUrl?: string | null;
+  }>({
+    name: "Mon Compte",
+    location: "Yaounde",
   });
-  
+
   const pathname = usePathname();
   const router = useRouter();
   const { unreadMessages, unreadAppointments } = useNotifications();
+  const { lang } = useUiPreferences();
+
+  const labels =
+    lang === "fr"
+      ? {
+          explore: "Explorer",
+          profile: "Profil",
+          messages: "Messages",
+          appointments: "Rendez-vous",
+          give: "Donner",
+          giveItem: "Donner un objet",
+        }
+      : {
+          explore: "Explore",
+          profile: "Profile",
+          messages: "Messages",
+          appointments: "Appointments",
+          give: "Give",
+          giveItem: "Give an item",
+        };
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -37,40 +66,58 @@ export default function AppHeader() {
       const storedName = localStorage.getItem("yg_username");
       if (storedName) setCurrentUser({ name: storedName, location: "Yaounde" });
 
-      authService.getMe().then((me) => {
-          if (me) setCurrentUser({
+      authService
+        .getMe()
+        .then((me) => {
+          if (me)
+            setCurrentUser({
               name: `${me.firstName} ${me.lastName ? me.lastName[0] + "." : ""}`,
               location: me.neighborhood || me.city || "Yaounde",
-              avatarUrl: me.avatarUrl, // NOUVEAU
-          });
-      }).catch((err: unknown) => {
+              avatarUrl: me.avatarUrl,
+            });
+        })
+        .catch((err: unknown) => {
           if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
             authService.logout();
             router.replace("/auth");
           }
-      });
+        });
     }
   }, [router]);
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (search.trim()) router.push(`/explorer?q=${encodeURIComponent(search.trim())}`);
-    else router.push(`/explorer`);
-  };
+  const NavLinkWithBadge = ({
+    href,
+    label,
+    Icon,
+    badgeCount,
+  }: {
+    href: string;
+    label: string;
+    Icon: typeof Compass;
+    badgeCount?: number;
+  }) => {
+    const active =
+      pathname === href ||
+      (href !== "/explorer" && pathname.startsWith(`${href}/`)) ||
+      (href === "/explorer" && pathname.startsWith("/dons/"));
 
-  const NavLinkWithBadge = ({ href, label, Icon, badgeCount }: { href: string, label: string, Icon: any, badgeCount?: number }) => {
-    const active = pathname === href || (href !== "/explorer" && pathname.startsWith(`${href}/`));
     return (
       <Link
         href={href}
-        className={`relative flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${
-          active ? "bg-slate-100 text-[#004e3e]" : "text-slate-600 hover:bg-slate-50 hover:text-[#004e3e]"
+        className={`h-full inline-flex items-center gap-2 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+          active
+            ? "border-[#0A5C46] dark:border-[#10B981] text-[#111312] dark:text-[#F1F4F2]"
+            : "border-transparent text-[#5A615E] dark:text-[#A1ABA6] hover:text-[#111312] dark:hover:text-[#F1F4F2]"
         }`}
       >
-        <Icon className="h-4 w-4" />
+        <Icon
+          className={`w-4 h-4 ${
+            active ? "text-[#0A5C46] dark:text-[#10B981]" : ""
+          }`}
+        />
         <span>{label}</span>
         {badgeCount !== undefined && badgeCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 text-[9px] font-bold text-amber-950">
+          <span className="text-xs font-semibold text-[#0A5C46] dark:text-[#10B981]">
             {badgeCount > 99 ? "99+" : badgeCount}
           </span>
         )}
@@ -79,93 +126,146 @@ export default function AppHeader() {
   };
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-xl border-b border-slate-200/60">
-      <div className="h-16 max-w-[1280px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4">
-        
-        <Link href="/explorer" className="flex items-center gap-2 shrink-0">
-          <img src="/images/logo.png" alt="Logo Yow Gifter" width={32} height={32} className="h-8 w-8 object-contain" />
-          <span className="relative font-semibold text-[#004e3e] text-lg tracking-tight">
+    <header className="fixed top-0 left-0 right-0 z-50 bg-[#FFFFFF]/95 dark:bg-[#0B0E0D]/95 backdrop-blur-xl border-b border-[#E5E7E6] dark:border-[#262F2B]">
+      <div className="h-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        {/* Logo */}
+        <Link href="/explorer" className="inline-flex items-center gap-2.5 group shrink-0">
+          <span className="w-9 h-9 rounded-[10px] bg-[#EFF5F1] dark:bg-white p-1 flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/images/logo.png"
+              alt="Logo Yow Gifter"
+              width={32}
+              height={32}
+              className="w-full h-full object-contain"
+            />
+          </span>
+          <span className="relative font-heading font-bold text-[#111312] dark:text-[#F1F4F2] text-lg tracking-tight">
             Yow Gifter
             <SantaHat />
           </span>
         </Link>
 
-        <div className="flex-1 max-w-sm hidden md:block mx-4">
-          <form onSubmit={handleSearch} className="relative flex items-center">
-            <Search className="w-4 h-4 absolute left-3 text-slate-400 pointer-events-none" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Rechercher..."
-              className="w-full h-9 pl-9 pr-3 rounded-lg bg-slate-100/70 border-none text-sm text-slate-800 placeholder:text-slate-500 focus:bg-white focus:ring-1 focus:ring-slate-300 transition-all"
-            />
-          </form>
-        </div>
+        {/* Navigation Desktop */}
+        <nav className="hidden lg:flex items-center gap-6 h-full justify-center">
+          <NavLinkWithBadge href="/explorer" label={labels.explore} Icon={Compass} />
+          <NavLinkWithBadge href="/profil" label={labels.profile} Icon={ClipboardList} />
+          <NavLinkWithBadge
+            href="/messages"
+            label={labels.messages}
+            Icon={MessageSquare}
+            badgeCount={unreadMessages}
+          />
+          <NavLinkWithBadge
+            href="/rendez-vous"
+            label={labels.appointments}
+            Icon={CalendarCheck}
+            badgeCount={unreadAppointments}
+          />
+        </nav>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          
-          <nav className="hidden xl:flex items-center gap-1 mr-2">
-            <NavLinkWithBadge href="/explorer" label="Explorer" Icon={Compass} />
-            <NavLinkWithBadge href="/profil" label="Mes demandes" Icon={ClipboardList} />
-            <NavLinkWithBadge href="/messages" label="Messages" Icon={MessageSquare} badgeCount={unreadMessages} />
-            <NavLinkWithBadge href="/rendez-vous" label="Rendez-vous" Icon={CalendarCheck} badgeCount={unreadAppointments} />
-          </nav>
-
-          <div className="w-px h-6 bg-slate-200 mx-1 hidden xl:block"></div>
+        {/* Actions droite */}
+        <div className="flex items-center gap-2 shrink-0">
+          <AccessibilityControls />
 
           <Link
             href="/donner"
-            className="hidden md:flex h-9 px-4 rounded-lg bg-[#004e3e] hover:bg-[#0d6854] text-white font-medium text-sm transition-all items-center gap-2 shadow-sm ml-1"
+            className="hidden md:inline-flex h-9 px-4 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] font-semibold text-sm transition-colors items-center gap-2 whitespace-nowrap ml-1"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Donner</span>
+            <span>{labels.give}</span>
           </Link>
 
           <Link
             href="/profil/modifier"
-            className="hidden md:flex items-center gap-2 ml-2 pl-2 border-l border-slate-200 hover:opacity-80 transition-opacity"
+            aria-label={labels.profile}
+            className="inline-flex items-center justify-center ml-1 hover:opacity-85 transition-opacity"
           >
-            {/* NOUVEAU : Affichage de l'avatar */}
-            <div className="w-8 h-8 rounded-full bg-[#eaf6f4] border border-[#004e3e]/20 flex items-center justify-center text-[#004e3e] font-bold text-xs overflow-hidden">
+            <div className="w-9 h-9 rounded-full bg-[#EFF5F1] dark:bg-[#0F1915] border border-[#E5E7E6] dark:border-[#262F2B] flex items-center justify-center text-[#0A5C46] dark:text-[#10B981] font-semibold text-xs overflow-hidden">
               {currentUser.avatarUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={formatImageUrl(currentUser.avatarUrl)} alt="Avatar" className="w-full h-full object-cover" />
+                <img
+                  src={formatImageUrl(currentUser.avatarUrl)}
+                  alt="Avatar"
+                  className="w-full h-full object-cover"
+                />
+              ) : currentUser.name ? (
+                currentUser.name.slice(0, 2).toUpperCase()
               ) : (
-                currentUser.name ? currentUser.name.slice(0, 2).toUpperCase() : "YG"
+                "YG"
               )}
             </div>
           </Link>
 
           <button
+            type="button"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Menu"
-            className="hidden md:block xl:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 ml-1 cursor-pointer"
+            aria-expanded={isOpen}
+            className="hidden md:flex lg:hidden h-9 w-9 items-center justify-center rounded-[10px] text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] cursor-pointer"
           >
             {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
+      {/* Menu tablette */}
       {isOpen && (
-        <div className="hidden md:block xl:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-1 shadow-lg">
-          <Link href="/explorer" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <Compass className="w-4 h-4 text-slate-400" /> Explorer
+        <div className="hidden md:block lg:hidden bg-[#FFFFFF] dark:bg-[#141917] border-t border-[#E5E7E6] dark:border-[#262F2B] px-4 py-3 space-y-1">
+          <Link
+            href="/explorer"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-sm font-medium text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F]"
+          >
+            <Compass className="w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6]" />
+            <span>{labels.explore}</span>
           </Link>
-          <Link href="/profil" onClick={() => setIsOpen(false)} className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <ClipboardList className="w-4 h-4 text-slate-400" /> Mes demandes
+          <Link
+            href="/profil"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-[12px] text-sm font-medium text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F]"
+          >
+            <ClipboardList className="w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6]" />
+            <span>{labels.profile}</span>
           </Link>
-          <Link href="/messages" onClick={() => setIsOpen(false)} className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <div className="flex items-center gap-3"><MessageSquare className="w-4 h-4 text-slate-400" /> Messages</div>
-            {unreadMessages > 0 && <span className="px-1.5 py-0.5 rounded-md bg-amber-400 text-amber-950 text-[10px] font-bold">{unreadMessages}</span>}
+          <Link
+            href="/messages"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center justify-between px-3 py-2.5 rounded-[12px] text-sm font-medium text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F]"
+          >
+            <div className="flex items-center gap-3">
+              <MessageSquare className="w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6]" />
+              <span>{labels.messages}</span>
+            </div>
+            {unreadMessages > 0 && (
+              <span className="px-2 py-0.5 rounded-[10px] bg-[#EFF5F1] dark:bg-[#0F1915] text-[#0A5C46] dark:text-[#10B981] text-xs font-semibold">
+                {unreadMessages}
+              </span>
+            )}
           </Link>
-          <Link href="/rendez-vous" onClick={() => setIsOpen(false)} className="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-            <div className="flex items-center gap-3"><CalendarCheck className="w-4 h-4 text-slate-400" /> Rendez-vous</div>
-            {unreadAppointments > 0 && <span className="px-1.5 py-0.5 rounded-md bg-amber-400 text-amber-950 text-[10px] font-bold">{unreadAppointments}</span>}
+          <Link
+            href="/rendez-vous"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center justify-between px-3 py-2.5 rounded-[12px] text-sm font-medium text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F]"
+          >
+            <div className="flex items-center gap-3">
+              <CalendarCheck className="w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6]" />
+              <span>{labels.appointments}</span>
+            </div>
+            {unreadAppointments > 0 && (
+              <span className="px-2 py-0.5 rounded-[10px] bg-[#EFF5F1] dark:bg-[#0F1915] text-[#0A5C46] dark:text-[#10B981] text-xs font-semibold">
+                {unreadAppointments}
+              </span>
+            )}
           </Link>
-          <div className="h-px bg-slate-100 my-2"></div>
-          <Link href="/donner" onClick={() => setIsOpen(false)} className="flex items-center justify-center gap-2 bg-[#004e3e] text-white text-sm font-medium px-4 py-2.5 rounded-lg">
-            <PlusCircle className="w-4 h-4" /> Donner un objet
+          <div className="h-px bg-[#E5E7E6] dark:bg-[#262F2B] my-2" />
+          <Link
+            href="/donner"
+            onClick={() => setIsOpen(false)}
+            className="flex items-center justify-center gap-2 bg-[#0A5C46] dark:bg-[#10B981] text-white dark:text-[#07241B] text-sm font-semibold px-4 py-2.5 rounded-[12px]"
+          >
+            <PlusCircle className="w-4 h-4" />
+            <span>{labels.giveItem}</span>
           </Link>
         </div>
       )}

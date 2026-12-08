@@ -26,11 +26,11 @@ export default function SessionManagementCard() {
 
   return (
     <>
-      <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-2">
+      <section className="pt-6 border-t border-[#E5E7E6] dark:border-[#262F2B] space-y-1">
         <button
           type="button"
           onClick={() => setShowLogoutModal(true)}
-          className="w-full flex items-center gap-3 h-12 px-4 rounded-2xl text-sm font-medium text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-3 h-11 px-3.5 rounded-[12px] text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
         >
           <LogOut className="w-4 h-4" />
           Se déconnecter
@@ -38,7 +38,7 @@ export default function SessionManagementCard() {
         <button
           type="button"
           onClick={() => setShowDeleteModal(true)}
-          className="w-full flex items-center gap-3 h-11 px-4 rounded-2xl text-sm text-slate-400 hover:text-red-600 hover:bg-slate-50 transition-colors cursor-pointer"
+          className="w-full flex items-center gap-3 h-10 px-3.5 rounded-[12px] text-sm text-[#5A615E] dark:text-[#A1ABA6] hover:text-red-600 dark:hover:text-red-400 hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] transition-colors cursor-pointer"
         >
           <Trash2 className="w-4 h-4" />
           Supprimer mon compte

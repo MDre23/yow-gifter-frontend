@@ -143,22 +143,22 @@ export default function QrCodeScanner({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-          <h3 className="text-base font-semibold text-slate-900">
+      <div className="w-full max-w-sm overflow-hidden rounded-[20px] border border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF] dark:bg-[#141917] shadow-2xl">
+        <div className="flex items-center justify-between border-b border-[#E5E7E6] dark:border-[#262F2B] px-5 py-4">
+          <h3 className="font-heading text-base font-semibold text-[#111312] dark:text-[#F1F4F2]">
             Scanner le code de remise
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fermer"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-[10px] text-[#5A615E] dark:text-[#A1ABA6] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="relative aspect-square w-full overflow-hidden bg-slate-900">
+        <div className="relative aspect-square w-full overflow-hidden bg-[#0B0E0D]">
           <video
             ref={videoRef}
             playsInline
@@ -170,12 +170,12 @@ export default function QrCodeScanner({
           {status === "starting" && (
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-white/80">
               <Loader2 className="h-6 w-6 animate-spin" />
-              <span className="text-xs">Demarrage de la camera...</span>
+              <span className="text-xs">Démarrage de la caméra...</span>
             </div>
           )}
 
           {status === "processing" && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-emerald-900/70 text-white">
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#07241B]/80 text-white">
               <Loader2 className="h-6 w-6 animate-spin" />
               <span className="text-xs">Validation en cours...</span>
             </div>
@@ -183,7 +183,7 @@ export default function QrCodeScanner({
 
           {status === "scanning" && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-              <div className="h-48 w-48 rounded-2xl border-2 border-amber-300/90 shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
+              <div className="h-48 w-48 rounded-[16px] border-2 border-[#10B981] shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" />
             </div>
           )}
 
@@ -199,12 +199,12 @@ export default function QrCodeScanner({
           {error && status === "scanning" && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+              className="rounded-[12px] border border-red-500/20 bg-red-500/10 p-3 text-xs text-red-600 dark:text-red-400"
             >
               {error}
             </div>
           )}
-          <p className="flex items-center gap-2 text-xs text-slate-500">
+          <p className="flex items-center gap-2 text-xs text-[#5A615E] dark:text-[#A1ABA6]">
             <Camera className="h-3.5 w-3.5 shrink-0" />
             Positionnez le QR code du donateur dans le cadre.
           </p>

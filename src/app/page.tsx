@@ -4,14 +4,15 @@ import Footer from "@/components/layout/Footer";
 import Hero from "@/components/home/Hero";
 import Categories from "@/components/home/Categories";
 import ProductGrid from "@/components/home/ProductGrid";
-import HowItWorks from "@/components/home/HowItWorks";
+import ImpactMetrics from "@/components/home/ImpactMetrics";
 import Manifesto from "@/components/home/Manifesto";
+import HowItWorks from "@/components/home/HowItWorks";
+import PwaShowcase from "@/components/home/PwaShowcase";
 import CTA from "@/components/home/CTA";
-import HomeClientWrapper from "@/components/home/HomeClientWrapper"; // Nouveau composant
+import HomeClientWrapper from "@/components/home/HomeClientWrapper";
 import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 import { Product } from "@/types";
 
-// Server Component : on fetch les données côté serveur
 async function HomeProductGrid() {
   let mappedProducts: Product[] = [];
   try {
@@ -35,19 +36,26 @@ async function HomeProductGrid() {
 
 export default function HomePage() {
   return (
-    <div className="min-h-dvh flex flex-col bg-white text-slate-900 font-sans relative">
-      {/* Overlay Client qui gère le Splash Screen PWA */}
+    <div className="min-h-dvh flex flex-col bg-[#FAFAFA] dark:bg-[#0B0E0D] text-[#111312] dark:text-[#F1F4F2] font-sans relative">
       <HomeClientWrapper />
 
       <Header />
       <main className="flex-1">
         <Hero />
         <Categories />
-        <Suspense fallback={<div className="py-12 text-center text-sm text-slate-500">Chargement des dons...</div>}>
+        <Suspense
+          fallback={
+            <div className="py-12 text-center text-sm text-[#5A615E] dark:text-[#A1ABA6]">
+              Chargement des dons...
+            </div>
+          }
+        >
           <HomeProductGrid />
         </Suspense>
-        <HowItWorks />
+        <ImpactMetrics />
         <Manifesto />
+        <HowItWorks />
+        <PwaShowcase />
         <CTA />
       </main>
       <Footer />

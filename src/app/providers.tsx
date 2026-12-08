@@ -1,14 +1,15 @@
 "use client";
 
-import { NotificationProvider } from "@/providers";
-import { ToastProvider } from "@/providers";
+import { NotificationProvider, ToastProvider, UiPreferencesProvider } from "@/providers";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <ToastProvider>
-      <NotificationProvider>
-        {children}
-      </NotificationProvider>
-    </ToastProvider>
+    <UiPreferencesProvider>
+      <ToastProvider>
+        <NotificationProvider>
+          {children}
+        </NotificationProvider>
+      </ToastProvider>
+    </UiPreferencesProvider>
   );
 }

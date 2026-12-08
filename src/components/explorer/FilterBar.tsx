@@ -2,6 +2,7 @@
 
 import { ChevronDown } from "lucide-react";
 import { CAMEROON_LOCATIONS, CITIES } from "@/lib/cameroon-locations";
+import { useUiPreferences } from "@/providers";
 
 interface FilterBarProps {
   selectedCity: string;
@@ -14,81 +15,92 @@ interface FilterBarProps {
   onChangeStatus: (val: string) => void;
 }
 
-export default function FilterBar({ 
+export default function FilterBar({
   selectedCity,
-  selectedCondition, 
-  selectedNeighborhood, 
-  selectedStatus, 
+  selectedCondition,
+  selectedNeighborhood,
+  selectedStatus,
   onChangeCity,
-  onChangeCondition, 
-  onChangeNeighborhood, 
-  onChangeStatus 
+  onChangeCondition,
+  onChangeNeighborhood,
+  onChangeStatus,
 }: FilterBarProps) {
-  const selectClass = "w-full pl-3 pr-8 py-2 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 hover:border-slate-300 focus:outline-none focus:border-slate-400 focus:ring-1 focus:ring-slate-400/20 appearance-none cursor-pointer transition-colors shadow-sm";
+  const { lang } = useUiPreferences();
+  const selectClass =
+    "w-full h-10 pl-3.5 pr-8 bg-[#FFFFFF] dark:bg-[#141917] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-xs font-medium text-[#111312] dark:text-[#F1F4F2] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] appearance-none cursor-pointer transition-colors disabled:opacity-50";
 
-  const availableNeighborhoods = selectedCity !== "all" ? CAMEROON_LOCATIONS[selectedCity] || [] : [];
+  const availableNeighborhoods =
+    selectedCity !== "all" ? CAMEROON_LOCATIONS[selectedCity] || [] : [];
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 max-w-4xl">
-      
-      {/* FILTRE VILLE */}
       <div className="relative">
-        <select 
-          value={selectedCity} 
+        <select
+          value={selectedCity}
           onChange={(e) => {
             onChangeCity(e.target.value);
-            onChangeNeighborhood("all"); // Reset quartier quand on change de ville
-          }} 
+            onChangeNeighborhood("all");
+          }}
           className={selectClass}
         >
-          <option value="all">Toutes les villes</option>
+          <option value="all">{lang === "fr" ? "Toutes les villes" : "All cities"}</option>
           {CITIES.map((city) => (
-            <option key={city} value={city}>{city}</option>
+            <option key={city} value={city}>
+              {city}
+            </option>
           ))}
         </select>
-        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6] pointer-events-none" />
       </div>
 
-      {/* FILTRE QUARTIER */}
       <div className="relative">
-        <select 
-          value={selectedNeighborhood} 
-          onChange={(e) => onChangeNeighborhood(e.target.value)} 
+        <select
+          value={selectedNeighborhood}
+          onChange={(e) => onChangeNeighborhood(e.target.value)}
           className={selectClass}
           disabled={selectedCity === "all"}
         >
-          <option value="all">Tous les quartiers</option>
+          <option value="all">{lang === "fr" ? "Tous les quartiers" : "All neighborhoods"}</option>
           {availableNeighborhoods.map((q) => (
-            <option key={q} value={q}>{q}</option>
+            <option key={q} value={q}>
+              {q}
+            </option>
           ))}
         </select>
-        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6] pointer-events-none" />
       </div>
 
-      {/* FILTRE ETAT */}
       <div className="relative">
-        <select value={selectedCondition} onChange={(e) => onChangeCondition(e.target.value)} className={selectClass}>
-          <option value="all">État d'usure</option>
+        <select
+          value={selectedCondition}
+          onChange={(e) => onChangeCondition(e.target.value)}
+          className={selectClass}
+        >
+          <option value="all">{lang === "fr" ? "Tous les états" : "All conditions"}</option>
           <option value="NEUF">Neuf</option>
           <option value="COMME_NEUF">Comme neuf</option>
           <option value="TRES_BON">Très bon état</option>
           <option value="BON">Bon état</option>
           <option value="POUR_PIECES">Pour pièces</option>
         </select>
-        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6] pointer-events-none" />
       </div>
 
-      {/* FILTRE STATUT */}
       <div className="relative">
-        <select value={selectedStatus} onChange={(e) => onChangeStatus(e.target.value)} className={selectClass}>
-          <option value="all">Disponibilité</option>
-          <option value="AVAILABLE">Disponible</option>
-          <option value="RESERVED">Réservé</option>
-          <option value="GIVEN">Donné</option>
+        <select
+          value={selectedStatus}
+          onChange={(e) => onChangeStatus(e.target.value)}
+          className={selectClass}
+        >
+          <option value="all">
+            {lang === "fr" ? "Toutes disponibilités" : "All availability"}
+          </option>
+          <option value="AVAILABLE">{lang === "fr" ? "Disponible" : "Available"}</option>
+          <option value="RESERVED">{lang === "fr" ? "Réservé" : "Reserved"}</option>
+          <option value="GIVEN">{lang === "fr" ? "Donné" : "Given"}</option>
         </select>
-        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-slate-400 pointer-events-none" />
+        <ChevronDown className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5A615E] dark:text-[#A1ABA6] pointer-events-none" />
       </div>
-
     </div>
   );
 }

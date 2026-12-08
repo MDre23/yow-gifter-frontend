@@ -67,11 +67,10 @@ export default function ConversationView({
           {appointment && (
             <Link
               href="/rendez-vous"
-              className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#e6f0ee] px-3.5 text-xs font-medium text-[#004e3e] transition-colors hover:bg-[#d7e5e2]"
+              className="inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-[#E5E7E6] dark:border-[#262F2B] bg-[#EFF5F1] dark:bg-[#0F1915] px-3 text-xs font-semibold text-[#0A5C46] dark:text-[#10B981] transition-colors hover:opacity-90"
             >
               <CalendarCheck className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Voir le rendez-vous</span>
-              <span className="sm:hidden">RDV</span>
+              <span>RDV</span>
             </Link>
           )}
         </ChatHeader>

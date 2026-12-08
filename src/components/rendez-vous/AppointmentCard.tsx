@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Calendar, MapPin, MessageSquare, QrCode, ScanLine, CheckCircle2 } from "lucide-react";
+import { Calendar, MapPin, MessageSquare, QrCode, ScanLine } from "lucide-react";
 import { formatImageUrl } from "@/services/donation.service";
 import { appointmentService, type AppointmentItem } from "@/services/appointment.service";
+import { useUiPreferences } from "@/providers";
 import QrCodeDisplay from "./QrCodeDisplay";
 import QrCodeScanner from "./QrCodeScanner";
 
@@ -14,6 +15,7 @@ interface AppointmentCardProps {
 }
 
 export default function AppointmentCard({ appointment, onUpdated }: AppointmentCardProps) {
+  const { lang } = useUiPreferences();
   const [showQr, setShowQr] = useState(false);
   const [showScanner, setShowScanner] = useState(false);
 
@@ -29,30 +31,32 @@ export default function AppointmentCard({ appointment, onUpdated }: AppointmentC
 
   return (
     <>
-      <div className="flex items-center gap-4 rounded-[24px] bg-white p-3 pr-4 shadow-[0_6px_24px_rgba(15,23,42,0.05)]">
+      <div className="flex items-center justify-between gap-4 py-4">
         <Link
           href={`/dons/${appointment.donationId}`}
-          className="flex min-w-0 flex-1 items-center gap-3"
+          className="flex min-w-0 flex-1 items-center gap-3.5 group"
         >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={formatImageUrl(appointment.donationImageUrl)}
             alt={appointment.donationTitle}
-            className="h-16 w-16 shrink-0 rounded-[18px] bg-[#f4f6f5] object-cover"
+            className="h-12 w-12 shrink-0 rounded-[12px] bg-[#F2F3F2] dark:bg-[#1B221F] object-cover"
           />
           <div className="min-w-0 flex-1">
-            <h3 className="truncate text-[15px] font-semibold text-slate-900">
+            <h3 className="truncate font-heading text-sm sm:text-[15px] font-semibold text-[#111312] dark:text-[#F1F4F2] group-hover:text-[#0A5C46] dark:group-hover:text-[#10B981] transition-colors">
               {appointment.donationTitle}
             </h3>
-            <p className="mt-0.5 truncate text-xs text-slate-500">
-              {isDonor ? "Avec" : "Chez"} {otherName}
+            <p className="mt-0.5 truncate text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+              {isDonor ? (lang === "fr" ? "Avec" : "With") : lang === "fr" ? "Avec" : "With"}{" "}
+              {otherName}
             </p>
-            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-slate-600">
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-[#5A615E] dark:text-[#A1ABA6]">
               <span className="flex items-center gap-1">
-                <Calendar className="h-3 w-3 shrink-0 text-slate-400" />
-                <span className="font-medium">{formatDateShort(appointment.scheduledAt)}</span>
+                <Calendar className="h-3 w-3 shrink-0" />
+                <span>{formatDateShort(appointment.scheduledAt)}</span>
               </span>
               <span className="flex min-w-0 items-center gap-1">
-                <MapPin className="h-3 w-3 shrink-0 text-slate-400" />
+                <MapPin className="h-3 w-3 shrink-0" />
                 <span className="truncate">{appointment.location}</span>
               </span>
             </div>
@@ -60,40 +64,39 @@ export default function AppointmentCard({ appointment, onUpdated }: AppointmentC
         </Link>
 
         {isCompleted && (
-          <span className="hidden shrink-0 items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 sm:inline-flex">
-            <CheckCircle2 className="h-3 w-3" />
-            Remis
+          <span className="shrink-0 text-xs font-semibold text-[#0A5C46] dark:text-[#10B981]">
+            {lang === "fr" ? "Remis" : "Completed"}
           </span>
         )}
 
         {isScheduled && (
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-2">
             {isDonor ? (
               <button
                 type="button"
                 onClick={() => setShowQr(true)}
-                aria-label="Afficher le QR code"
-                title="Afficher le QR code"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#004e3e] text-white transition-colors hover:bg-[#0d6854]"
+                className="inline-flex h-9 px-3.5 items-center justify-center gap-1.5 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-xs font-semibold transition-colors cursor-pointer"
               >
-                <QrCode className="h-4 w-4" />
+                <QrCode className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">QR code</span>
               </button>
             ) : (
               <button
                 type="button"
                 onClick={() => setShowScanner(true)}
-                aria-label="Scanner le QR code"
-                title="Scanner le QR code"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#004e3e] text-white transition-colors hover:bg-[#0d6854]"
+                className="inline-flex h-9 px-3.5 items-center justify-center gap-1.5 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-xs font-semibold transition-colors cursor-pointer"
               >
-                <ScanLine className="h-4 w-4" />
+                <ScanLine className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">
+                  {lang === "fr" ? "Valider remise" : "Confirm handoff"}
+                </span>
               </button>
             )}
             <Link
-              href="/messages"
+              href={`/messages?conv=${appointment.conversationId}`}
               aria-label="Ouvrir la conversation"
               title="Ouvrir la conversation"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 transition-colors hover:bg-slate-100"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-[12px] border border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF] dark:bg-[#141917] text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] transition-colors"
             >
               <MessageSquare className="h-4 w-4" />
             </Link>
@@ -102,7 +105,9 @@ export default function AppointmentCard({ appointment, onUpdated }: AppointmentC
       </div>
 
       {showQr && <QrCodeDisplay appointment={appointment} onClose={() => setShowQr(false)} />}
-      {showScanner && <QrCodeScanner onDetected={handleConfirm} onClose={() => setShowScanner(false)} />}
+      {showScanner && (
+        <QrCodeScanner onDetected={handleConfirm} onClose={() => setShowScanner(false)} />
+      )}
     </>
   );
 }
@@ -111,6 +116,7 @@ function formatDateShort(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
   return new Intl.DateTimeFormat("fr-FR", {
+    weekday: "short",
     day: "numeric",
     month: "short",
     hour: "2-digit",

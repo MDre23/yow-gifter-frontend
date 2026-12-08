@@ -55,34 +55,43 @@ export default function AvatarIdentityCard() {
   };
 
   return (
-    <section className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-5 sm:p-6 flex items-center gap-4">
+    <section className="pb-6 border-b border-[#E5E7E6] dark:border-[#262F2B] flex items-center gap-4">
       <div className="relative shrink-0">
-        <div className="w-20 h-20 rounded-full bg-slate-100 overflow-hidden flex items-center justify-center text-slate-400">
+        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-[#EFF5F1] dark:bg-[#0F1915] overflow-hidden flex items-center justify-center text-[#0A5C46] dark:text-[#10B981]">
           {avatar ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={avatar} alt={userName} className="w-full h-full object-cover" />
           ) : (
-            <User className="w-9 h-9" strokeWidth={1.5} />
+            <User className="w-8 h-8" strokeWidth={1.6} />
           )}
           {uploading && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <Loader2 className="w-6 h-6 text-white animate-spin" />
+              <Loader2 className="w-5 h-5 text-white animate-spin" />
             </div>
           )}
         </div>
         <label
           htmlFor="avatar-input"
           title="Changer la photo"
-          className="absolute -bottom-0.5 -right-0.5 w-8 h-8 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white flex items-center justify-center cursor-pointer ring-4 ring-white transition-colors"
+          className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] text-white dark:text-[#07241B] flex items-center justify-center cursor-pointer ring-2 ring-[#FAFAFA] dark:ring-[#0B0E0D] transition-colors"
         >
-          <Camera className="w-4 h-4" />
+          <Camera className="w-3.5 h-3.5" />
         </label>
-        <input id="avatar-input" type="file" accept="image/png, image/jpeg, image/webp" className="hidden" onChange={handleAvatarChange} disabled={uploading} />
+        <input
+          id="avatar-input"
+          type="file"
+          accept="image/png, image/jpeg, image/webp"
+          className="hidden"
+          onChange={handleAvatarChange}
+          disabled={uploading}
+        />
       </div>
 
       <div className="min-w-0">
-        <h2 className="text-base font-semibold text-slate-900 truncate">{userName || "\u00a0"}</h2>
-        <p className="text-sm text-slate-500 truncate">{email}</p>
+        <h2 className="font-heading text-base font-semibold text-[#111312] dark:text-[#F1F4F2] truncate">
+          {userName || "\u00a0"}
+        </h2>
+        <p className="text-xs sm:text-sm text-[#5A615E] dark:text-[#A1ABA6] truncate">{email}</p>
       </div>
     </section>
   );

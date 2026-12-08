@@ -1,41 +1,83 @@
+"use client";
+
+import Image from "next/image";
+import { Check, Snowflake } from "lucide-react";
+import SantaHat from "@/components/ui/SantaHat";
+import ChristmasDecorations from "@/components/home/ChristmasDecorations";
+import PwaInstallButton from "@/components/ui/PwaInstallButton";
+import { isChristmasSeason } from "@/lib/season";
+import { useUiPreferences } from "@/providers";
+
 export default function AuthSidePanel() {
+  const { lang } = useUiPreferences();
+  const christmas = isChristmasSeason();
+
+  const items =
+    lang === "fr"
+      ? ["100% gratuit · 0 FCFA", "File équitable (FIFO)", "Vie privée protégée"]
+      : ["100% free · 0 FCFA", "Fair queue (FIFO)", "Privacy protected"];
+
   return (
-    <div className="lg:col-span-7 flex flex-col justify-center space-y-5 text-white py-2">
-      <div>
-        <h2 className="text-4xl sm:text-5xl font-bold leading-tight tracking-tight">
-          Yow Gifter.
-        </h2>
-        <p className="text-lg sm:text-xl font-semibold text-[#E7F3EF] mt-2">
-          Rejoignez une communauté bienveillante et solidaire.
-        </p>
-        <p className="text-[#E7F3EF]/90 mt-3 text-sm sm:text-base max-w-xl leading-relaxed">
-          Donnez une seconde vie à vos objets du quotidien et trouvez ce dont
-          vous avez besoin auprès de familles et voisins de confiance. Chaque
-          échange participe au réemploi écologique et à l&apos;entraide locale,
-          sans intermédiaire ni frais.
-        </p>
-      </div>
+    <div className="hidden lg:flex lg:col-span-6">
+      <div className="relative overflow-hidden w-full rounded-[20px] bg-[#07241B] text-[#F1F4F2] p-8 xl:p-10 flex flex-col justify-between min-h-[540px]">
+        <ChristmasDecorations />
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 max-w-xl border-t border-white/20">
-        <div className="pt-2">
-          <h4 className="text-sm font-bold text-white">100% Solidaire</h4>
-          <p className="text-xs text-[#E7F3EF]/85 mt-1 leading-relaxed">
-            Réemploi local et entraide entre voisins.
-          </p>
+        <div className="relative z-10 space-y-6">
+          <div className="inline-flex items-center gap-2.5">
+            <span className="w-9 h-9 rounded-[10px] bg-white p-1 flex items-center justify-center shrink-0">
+              <Image
+                src="/images/logo.png"
+                alt="Logo Yow Gifter"
+                width={32}
+                height={32}
+                className="w-full h-full object-contain"
+              />
+            </span>
+            <span className="relative font-heading font-bold text-lg text-white tracking-tight">
+              Yow Gifter
+              <SantaHat />
+            </span>
+          </div>
+
+          {christmas && (
+            <div className="flex items-center gap-2 text-xs font-medium text-[#9BE564]">
+              <Snowflake className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                {lang === "fr"
+                  ? "Joyeuses fêtes · Entraide locale"
+                  : "Happy holidays · Local sharing"}
+              </span>
+            </div>
+          )}
+
+          <div className="space-y-3">
+            <h2 className="font-heading text-3xl xl:text-4xl font-bold leading-tight text-white">
+              {lang === "fr"
+                ? "Donnez une seconde vie à vos objets."
+                : "Give your items a second life."}
+            </h2>
+            <p className="text-sm text-[#A1ABA6] leading-relaxed max-w-md">
+              {lang === "fr"
+                ? "Entraide de proximité entre voisins, 100% gratuite et sans intermédiaire."
+                : "Local mutual aid between neighbors, 100% free with no middlemen."}
+            </p>
+          </div>
+
+          <ul className="space-y-2.5 pt-2">
+            {items.map((item) => (
+              <li key={item} className="flex items-center gap-2.5 text-sm text-[#F1F4F2]">
+                <Check className="w-4 h-4 text-[#10B981] shrink-0" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="pt-2">
-          <h4 className="text-sm font-bold text-white">Sans frais</h4>
-          <p className="text-xs text-[#E7F3EF]/85 mt-1 leading-relaxed">
-            Échanges directs, simples et gratuits.
-          </p>
-        </div>
-
-        <div className="pt-2">
-          <h4 className="text-sm font-bold text-white">Données protégées</h4>
-          <p className="text-xs text-[#E7F3EF]/85 mt-1 leading-relaxed">
-            Anonymat et vie privée respectés.
-          </p>
+        <div className="relative z-10 pt-6 border-t border-white/10 flex items-center justify-between gap-4">
+          <span className="text-xs text-[#A1ABA6]">
+            {lang === "fr" ? "Préférez l'application mobile ?" : "Prefer the mobile app?"}
+          </span>
+          <PwaInstallButton variant="ghost" className="py-2 px-4 text-xs" />
         </div>
       </div>
     </div>

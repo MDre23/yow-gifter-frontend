@@ -1,3 +1,7 @@
+"use client";
+
+import { useUiPreferences } from "@/providers";
+
 interface DonationSpecsProps {
   description: string;
   category: string;
@@ -11,48 +15,53 @@ export default function DonationSpecs({
   condition,
   quantity,
 }: DonationSpecsProps) {
+  const { lang } = useUiPreferences();
+
   const conditionLabels: Record<string, string> = {
-    NEUF: "Neuf (intact)",
-    COMME_NEUF: "Comme neuf (excellent état)",
-    TRES_BON: "Très bon état",
-    BON: "Bon état (fonctionnel)",
-    POUR_PIECES: "Pour pièces",
+    NEUF: lang === "fr" ? "Neuf" : "New",
+    COMME_NEUF: lang === "fr" ? "Comme neuf" : "Like new",
+    TRES_BON: lang === "fr" ? "Très bon état" : "Very good",
+    BON: lang === "fr" ? "Bon état" : "Good",
+    POUR_PIECES: lang === "fr" ? "Pour pièces" : "For parts",
   };
 
   return (
-    <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-xs space-y-6">
+    <div className="pt-6 border-t border-[#E5E7E6] dark:border-[#262F2B] space-y-6">
       <div>
-        <h2 className="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">
-          Description de l&apos;objet
+        <h2 className="font-heading text-base font-semibold text-[#111312] dark:text-[#F1F4F2]">
+          {lang === "fr" ? "Description" : "Description"}
         </h2>
-        <p className="text-sm text-slate-600 mt-4 leading-relaxed whitespace-pre-line">
+        <p className="text-sm text-[#5A615E] dark:text-[#A1ABA6] mt-2.5 leading-relaxed whitespace-pre-line">
           {description}
         </p>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-        <div className="bg-slate-50 p-3 rounded-xl">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Catégorie
+      <div className="grid grid-cols-3 gap-4 pt-4 border-t border-[#E5E7E6] dark:border-[#262F2B]">
+        <div>
+          <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+            {lang === "fr" ? "Catégorie" : "Category"}
           </span>
-          <p className="text-xs font-bold text-slate-800 mt-0.5">
+          <p className="text-sm font-semibold text-[#111312] dark:text-[#F1F4F2] mt-0.5">
             {category}
           </p>
         </div>
-        <div className="bg-slate-50 p-3 rounded-xl">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            État d&apos;usure
+        <div>
+          <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+            {lang === "fr" ? "État" : "Condition"}
           </span>
-          <p className="text-xs font-bold text-slate-800 mt-0.5">
+          <p className="text-sm font-semibold text-[#111312] dark:text-[#F1F4F2] mt-0.5">
             {conditionLabels[condition] || condition}
           </p>
         </div>
-        <div className="bg-slate-50 p-3 rounded-xl">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-            Quantité
+        <div>
+          <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+            {lang === "fr" ? "Quantité" : "Quantity"}
           </span>
-          <p className="text-xs font-bold text-slate-800 mt-0.5">
-            {quantity} article{quantity > 1 ? "s" : ""}
+          <p className="text-sm font-semibold text-[#111312] dark:text-[#F1F4F2] mt-0.5">
+            {quantity}{" "}
+            {lang === "fr"
+              ? `article${quantity > 1 ? "s" : ""}`
+              : `item${quantity > 1 ? "s" : ""}`}
           </p>
         </div>
       </div>

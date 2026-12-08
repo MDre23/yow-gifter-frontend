@@ -152,44 +152,63 @@ export default function DonnerPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f4f6f5] flex flex-col">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E0D] text-[#111312] dark:text-[#F1F4F2] flex flex-col">
       <AppHeader />
-      
-      <main className="flex-1 pt-20 sm:pt-24 pb-10">
-        <div className="max-w-2xl mx-auto px-4 sm:px-6">
+
+      <main className="flex-1 pt-24 pb-12">
+        <div className="max-w-xl mx-auto px-4 sm:px-6">
           <DonnerHeader />
-          
-          <form onSubmit={handleSubmit} className="space-y-5">
-            {submitError && <div role="alert" className="px-4 py-3 rounded-2xl bg-red-50 text-red-700 text-sm">{submitError}</div>}
-            
-            <PhotoUploadSection 
-              images={images} 
-              showQuotaAlert={showQuotaAlert} 
-              quotaAttemptMessage={quotaAttemptMessage} 
-              onAddImage={handleAddImageAttempt} 
-              onRemoveImage={removeImage} 
-              onDismissAlert={() => setShowQuotaAlert(false)} 
+
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {submitError && (
+              <div
+                role="alert"
+                className="px-4 py-3 rounded-[12px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm"
+              >
+                {submitError}
+              </div>
+            )}
+
+            <PhotoUploadSection
+              images={images}
+              showQuotaAlert={showQuotaAlert}
+              quotaAttemptMessage={quotaAttemptMessage}
+              onAddImage={handleAddImageAttempt}
+              onRemoveImage={removeImage}
+              onDismissAlert={() => setShowQuotaAlert(false)}
             />
-            
-            <ItemDetailsForm 
-              title={title} category={category} condition={condition} quantity={quantity} description={description} 
-              onChangeTitle={setTitle} onChangeCategory={setCategory} onChangeCondition={setCondition} 
-              onChangeQuantity={setQuantity} onChangeDescription={setDescription} 
+
+            <ItemDetailsForm
+              title={title}
+              category={category}
+              condition={condition}
+              quantity={quantity}
+              description={description}
+              onChangeTitle={setTitle}
+              onChangeCategory={setCategory}
+              onChangeCondition={setCondition}
+              onChangeQuantity={setQuantity}
+              onChangeDescription={setDescription}
             />
-            
-            <LocationSection 
-              city={city} neighborhood={neighborhood} 
-              onChangeCity={setCity} onChangeNeighborhood={setNeighborhood} 
+
+            <LocationSection
+              city={city}
+              neighborhood={neighborhood}
+              onChangeCity={setCity}
+              onChangeNeighborhood={setNeighborhood}
             />
-            
-            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-              <Link href="/explorer" className="inline-flex items-center justify-center h-12 px-5 rounded-full text-sm font-medium text-slate-600 hover:bg-slate-100 transition-colors">
+
+            <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 pt-2">
+              <Link
+                href="/explorer"
+                className="inline-flex items-center justify-center h-11 px-5 rounded-[12px] text-sm font-medium text-[#5A615E] dark:text-[#A1ABA6] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] transition-colors"
+              >
                 Annuler
               </Link>
-              <button 
-                type="submit" 
-                disabled={modalState === "loading"} 
-                className="h-12 px-8 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors cursor-pointer disabled:opacity-60"
+              <button
+                type="submit"
+                disabled={modalState === "loading"}
+                className="h-11 px-7 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
               >
                 Publier le don
               </button>
@@ -197,14 +216,13 @@ export default function DonnerPage() {
           </form>
         </div>
       </main>
-      
+
       <Footer />
 
-      {/* LE MODAL DE STATUT */}
-      <DonationStatusModal 
-        isOpen={modalState !== "closed"} 
-        status={modalState === "success" ? "success" : "loading"} 
-        onClose={handleReset} 
+      <DonationStatusModal
+        isOpen={modalState !== "closed"}
+        status={modalState === "success" ? "success" : "loading"}
+        onClose={handleReset}
       />
     </div>
   );

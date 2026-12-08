@@ -1,38 +1,79 @@
-import { Search } from 'lucide-react';
+"use client";
+
+import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useUiPreferences } from "@/providers";
 
 interface ExplorerBannerProps {
   searchQuery: string;
   onChangeSearch: (val: string) => void;
+  totalCount?: number;
+  showFilters?: boolean;
+  onToggleFilters?: () => void;
+  activeFiltersCount?: number;
 }
 
-export default function ExplorerBanner({ searchQuery, onChangeSearch }: ExplorerBannerProps) {
+export default function ExplorerBanner({
+  searchQuery,
+  onChangeSearch,
+  totalCount,
+  showFilters = false,
+  onToggleFilters,
+  activeFiltersCount = 0,
+}: ExplorerBannerProps) {
+  const { lang } = useUiPreferences();
+
   return (
-    <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-6">
-      <div className="max-w-xl">
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Explorer les dons
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+      <div className="flex items-baseline gap-3">
+        <h1 className="font-heading text-2xl sm:text-3xl font-bold text-[#111312] dark:text-[#F1F4F2] tracking-tight">
+          {lang === "fr" ? "Explorer" : "Explore"}
         </h1>
-        <p className="text-slate-500 mt-2 text-sm">
-          Trouvez l&apos;objet dont vous avez besoin, près de chez vous.
-        </p>
+        {totalCount !== undefined && (
+          <span className="text-sm text-[#5A615E] dark:text-[#A1ABA6]">
+            {totalCount} {lang === "fr" ? (totalCount > 1 ? "objets" : "objet") : totalCount > 1 ? "items" : "item"}
+          </span>
+        )}
       </div>
 
-      {/* Barre de recherche (plus courte, style épuré) */}
-      <div className="relative w-full max-w-md">
-        <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-        <input
-          type="text"
-          value={searchQuery}
-          onChange={(e) => onChangeSearch(e.target.value)}
-          placeholder="Que recherchez-vous ?"
-          className="w-full pl-11 pr-4 py-3 bg-white border border-slate-200 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
-        />
-        {searchQuery && (
+      <div className="flex items-center gap-2.5 w-full sm:w-auto">
+        <div className="relative flex-1 sm:w-72">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5A615E] dark:text-[#A1ABA6] pointer-events-none" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => onChangeSearch(e.target.value)}
+            placeholder={lang === "fr" ? "Rechercher un objet..." : "Search an item..."}
+            className="w-full h-10 pl-10 pr-8 bg-[#FFFFFF] dark:bg-[#141917] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-sm text-[#111312] dark:text-[#F1F4F2] placeholder:text-[#5A615E] dark:placeholder:text-[#A1ABA6] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] transition-colors"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => onChangeSearch("")}
+              aria-label="Effacer"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5A615E] dark:text-[#A1ABA6] hover:text-[#111312] dark:hover:text-[#F1F4F2] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
+
+        {onToggleFilters && (
           <button
-            onClick={() => onChangeSearch("")}
-            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-700"
+            type="button"
+            onClick={onToggleFilters}
+            className={`h-10 px-3.5 rounded-[12px] border text-sm font-medium inline-flex items-center gap-2 transition-colors shrink-0 cursor-pointer ${
+              showFilters || activeFiltersCount > 0
+                ? "bg-[#EFF5F1] dark:bg-[#0F1915] border-[#0A5C46] dark:border-[#10B981] text-[#0A5C46] dark:text-[#10B981]"
+                : "bg-[#FFFFFF] dark:bg-[#141917] border-[#E5E7E6] dark:border-[#262F2B] text-[#111312] dark:text-[#F1F4F2] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F]"
+            }`}
           >
-            Effacer
+            <SlidersHorizontal className="w-4 h-4" />
+            <span>{lang === "fr" ? "Filtres" : "Filters"}</span>
+            {activeFiltersCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-[10px] bg-[#0A5C46] dark:bg-[#10B981] text-white dark:text-[#07241B] text-[10px] font-bold leading-none">
+                {activeFiltersCount}
+              </span>
+            )}
           </button>
         )}
       </div>

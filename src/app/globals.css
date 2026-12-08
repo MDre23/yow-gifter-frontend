@@ -1,14 +1,74 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #111b21;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #FAFAFA;
+  --background: #FAFAFA;
+  --surface: #FFFFFF;
+  --surface-soft: #F2F3F2;
+  --border: #E5E7E6;
+  --text: #111312;
+  --foreground: #111312;
+  --text-secondary: #5A615E;
+  --accent: #0A5C46;
+  --accent-hover: #084B39;
+  --forest: #07241B;
+  --forest-soft: #083024;
+  --lime: #9BE564;
+  --sage: #EFF5F1;
+
+  --radius-control: 10px;
+  --radius-input: 12px;
+  --radius-card: 16px;
+  --radius-modal: 20px;
+
+  --font-sans: var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-heading: var(--font-jakarta), var(--font-dm-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --mobile-nav-h: calc(5.25rem + env(safe-area-inset-bottom));
+}
+
+.dark {
+  --bg: #0B0E0D;
+  --background: #0B0E0D;
+  --surface: #141917;
+  --surface-soft: #1B221F;
+  --border: #262F2B;
+  --text: #F1F4F2;
+  --foreground: #F1F4F2;
+  --text-secondary: #A1ABA6;
+  --accent: #10B981;
+  --accent-hover: #059669;
+  --sage: #0F1915;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --mobile-nav-h: 0px;
+  }
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-border: var(--border);
+  --color-secondary: var(--text-secondary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-forest: var(--forest);
+  --color-forest-soft: var(--forest-soft);
+  --color-lime: var(--lime);
+  --color-sage: var(--sage);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-heading);
 }
 
 html {
-  font-size: 106.25%;
+  font-size: 100%;
   scroll-behavior: smooth;
 }
 
@@ -18,22 +78,32 @@ html, body {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background-color: var(--bg);
+  color: var(--text);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-heading);
+  text-wrap: balance;
 }
 
 .custom-scrollbar::-webkit-scrollbar { width: 6px; }
 .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: #cbd5e1;
-  border-radius: 20px;
+  border-radius: 10px;
+}
+.dark .custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #262F2B;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover { background-color: #94a3b8; }
+
 /* ❄️ Animation de chute de neige */
 @keyframes snowfall {
   0% {
@@ -63,12 +133,14 @@ body {
     transform: translateY(-8px) scale(1.15);
   }
 }
-:root {
-  --mobile-nav-h: calc(5.5rem + env(safe-area-inset-bottom));
-}
 
-@media (min-width: 48rem) {
-  :root {
-    --mobile-nav-h: 0px;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

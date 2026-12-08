@@ -158,20 +158,20 @@ export default function MessagesContent() {
   };
 
   return (
-    <div className="h-[calc(100dvh-var(--mobile-nav-h))] lg:h-dvh flex flex-col overflow-hidden bg-[#f4f6f5]">
+    <div className="h-[calc(100dvh-var(--mobile-nav-h))] lg:h-dvh flex flex-col overflow-hidden bg-[#FAFAFA] dark:bg-[#0B0E0D] text-[#111312] dark:text-[#F1F4F2]">
       <div className="hidden lg:block shrink-0"><AppHeader /></div>
-      <div className="flex-1 min-h-0 w-full lg:pt-20">
-        <div className="h-full max-w-6xl w-full mx-auto bg-white lg:rounded-t-3xl lg:border lg:border-b-0 border-slate-200/70 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          
-          <div className={`lg:col-span-4 lg:border-r border-slate-100 min-h-0 h-full flex flex-col ${showChat ? "hidden lg:flex" : "flex"}`}>
+      <div className="flex-1 min-h-0 w-full lg:pt-16">
+        <div className="h-full max-w-7xl w-full mx-auto bg-[#FAFAFA] dark:bg-[#0B0E0D] lg:border-x border-[#E5E7E6] dark:border-[#262F2B] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
+
+          <div className={`lg:col-span-4 lg:border-r border-[#E5E7E6] dark:border-[#262F2B] min-h-0 h-full flex flex-col ${showChat ? "hidden lg:flex" : "flex"}`}>
             {loading ? (
-              <div className="divide-y divide-slate-100" aria-busy="true">
+              <div className="divide-y divide-[#E5E7E6] dark:divide-[#262F2B]" aria-busy="true">
                 {[0, 1, 2, 3].map((i) => (
                   <div key={i} className="flex items-center gap-3 px-4 py-3.5 animate-pulse">
-                    <div className="w-11 h-11 rounded-full bg-slate-100" />
+                    <div className="w-10 h-10 rounded-full bg-[#F2F3F2] dark:bg-[#1B221F]" />
                     <div className="flex-1 space-y-2">
-                      <div className="h-3 w-1/3 rounded-full bg-slate-100" />
-                      <div className="h-3 w-2/3 rounded-full bg-slate-100" />
+                      <div className="h-3 w-1/3 rounded-[10px] bg-[#F2F3F2] dark:bg-[#1B221F]" />
+                      <div className="h-3 w-2/3 rounded-[10px] bg-[#F2F3F2] dark:bg-[#1B221F]" />
                     </div>
                   </div>
                 ))}
@@ -182,21 +182,21 @@ export default function MessagesContent() {
           </div>
 
           <div className={`lg:col-span-8 min-h-0 h-full flex flex-col ${showChat ? "flex" : "hidden lg:flex"}`}>
-            {actionError && <div role="alert" className="mx-3 mt-3 px-4 py-2.5 rounded-2xl bg-red-50 text-red-700 text-sm">{actionError}</div>}
+            {actionError && <div role="alert" className="mx-3 mt-3 px-4 py-2.5 rounded-[12px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs">{actionError}</div>}
             {selected ? (
-              <ConversationView 
-                key={selected.id} 
-                conversation={selected} 
-                appointment={appointmentsByConv[selected.id] ?? null} 
-                currentUserId={currentUserId} 
-                onBack={() => setSelectedId(null)} 
-                onAddMessage={(msg) => handleAddMessage(selected.id, msg)} 
-                onSaveAppointment={(iso, loc) => handleSaveAppointment(selected.id, iso, loc)} 
+              <ConversationView
+                key={selected.id}
+                conversation={selected}
+                appointment={appointmentsByConv[selected.id] ?? null}
+                currentUserId={currentUserId}
+                onBack={() => setSelectedId(null)}
+                onAddMessage={(msg) => handleAddMessage(selected.id, msg)}
+                onSaveAppointment={(iso, loc) => handleSaveAppointment(selected.id, iso, loc)}
               />
             ) : closedNotice ? (
-              <EmptyState icon={<CheckCircle2 className="w-6 h-6 opacity-70 text-emerald-700" />} title="Don remis avec succes" description="La conversation est cloturee." actionLabel="Retour aux conversations" onAction={() => setClosedNotice(false)} secondaryLabel="Explorer les dons" secondaryHref="/explorer" />
+              <EmptyState icon={<CheckCircle2 className="w-6 h-6 text-[#0A5C46] dark:text-[#10B981]" />} title="Don remis avec succès" description="La conversation est clôturée." actionLabel="Retour aux conversations" onAction={() => setClosedNotice(false)} secondaryLabel="Explorer les dons" secondaryHref="/explorer" />
             ) : (
-              <EmptyState title="Vos messages" description="Selectionnez une conversation pour fixer un rendez-vous." />
+              <EmptyState title="Vos messages" description="Sélectionnez une conversation pour fixer un rendez-vous." />
             )}
           </div>
 

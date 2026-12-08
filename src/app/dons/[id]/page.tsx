@@ -48,8 +48,8 @@ export default function DonationDetailPage({
 }) {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-slate-50 flex flex-col justify-between">
-        <div className="text-center py-32 text-slate-500">Chargement du don...</div>
+      <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E0D] flex flex-col justify-between">
+        <div className="text-center py-32 text-sm text-[#5A615E] dark:text-[#A1ABA6]">Chargement du don...</div>
       </div>
     }>
       <DonationDetailContent params={params} />

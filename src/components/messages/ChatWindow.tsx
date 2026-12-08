@@ -42,7 +42,7 @@ export default function ChatWindow({
       {banner}
 
       <div
-        className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-3 bg-[#f4f6f5] custom-scrollbar"
+        className="flex-1 min-h-0 overflow-y-auto px-3 sm:px-6 py-4 bg-[#FAFAFA] dark:bg-[#0B0E0D] custom-scrollbar"
       >
         <DateSeparator label={dateLabel} />
 

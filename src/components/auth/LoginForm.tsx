@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth.service";
-import { AtSign, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
+import { useUiPreferences } from "@/providers";
 
 export default function LoginForm() {
   const router = useRouter();
+  const { lang } = useUiPreferences();
   const [showPassword, setShowPassword] = useState(false);
-  const [identifier, setIdentifier] = useState(""); // Renommé pour la clarté
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -31,54 +33,50 @@ export default function LoginForm() {
   return (
     <form className="space-y-4" onSubmit={handleSubmit}>
       {error && (
-        <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+        <div className="p-3 rounded-[12px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-medium">
           {error}
         </div>
       )}
 
       <div>
-        <label className="block text-sm font-medium text-slate-800 mb-1">
-          Adresse e-mail ou Nom d&apos;utilisateur
+        <label className="block text-xs font-medium text-[#111312] dark:text-[#F1F4F2] mb-1.5">
+          {lang === "fr" ? "E-mail ou pseudo" : "Email or username"}
         </label>
-        <div className="relative">
-          <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <input
-            type="text"
-            required
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-            placeholder="votre.email@exemple.cm ou Pseudo"
-            className="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
-          />
-        </div>
+        <input
+          type="text"
+          required
+          value={identifier}
+          onChange={(e) => setIdentifier(e.target.value)}
+          placeholder="nom@exemple.cm"
+          className="w-full h-11 px-3.5 bg-[#FFFFFF] dark:bg-[#1B221F] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-sm text-[#111312] dark:text-[#F1F4F2] placeholder:text-[#5A615E] dark:placeholder:text-[#A1ABA6] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] transition-colors"
+        />
       </div>
 
       <div>
-        <div className="flex items-center justify-between mb-1">
-          <label className="text-sm font-medium text-slate-800">
-            Mot de passe
+        <div className="flex items-center justify-between mb-1.5">
+          <label className="text-xs font-medium text-[#111312] dark:text-[#F1F4F2]">
+            {lang === "fr" ? "Mot de passe" : "Password"}
           </label>
           <button
             type="button"
-            className="text-xs text-emerald-700 hover:text-emerald-800 hover:underline font-medium"
+            className="text-xs text-[#0A5C46] dark:text-[#10B981] hover:underline font-medium cursor-pointer"
           >
-            Mot de passe oublié ?
+            {lang === "fr" ? "Oublié ?" : "Forgot?"}
           </button>
         </div>
         <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
             type={showPassword ? "text" : "password"}
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="••••••••••••"
-            className="w-full pl-10 pr-12 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-600"
+            placeholder="••••••••"
+            className="w-full h-11 pl-3.5 pr-11 bg-[#FFFFFF] dark:bg-[#1B221F] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-sm text-[#111312] dark:text-[#F1F4F2] placeholder:text-[#5A615E] dark:placeholder:text-[#A1ABA6] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] transition-colors"
           />
           <button
             type="button"
             onClick={() => setShowPassword(!showPassword)}
-            className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-slate-500 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded-[10px] text-[#5A615E] dark:text-[#A1ABA6] hover:text-[#111312] dark:hover:text-[#F1F4F2] transition-colors cursor-pointer"
             aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
           >
             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -87,17 +85,28 @@ export default function LoginForm() {
       </div>
 
       <label className="flex items-center gap-2 cursor-pointer select-none">
-        <input type="checkbox" defaultChecked className="w-4 h-4 rounded accent-emerald-600" />
-        <span className="text-sm text-slate-700">Se souvenir de moi</span>
+        <input
+          type="checkbox"
+          defaultChecked
+          className="w-4 h-4 rounded accent-[#0A5C46] dark:accent-[#10B981]"
+        />
+        <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+          {lang === "fr" ? "Rester connecté" : "Keep me signed in"}
+        </span>
       </label>
 
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-70"
+        className="w-full h-11 bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold rounded-[12px] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-70"
       >
-        <span>{loading ? "Connexion en cours..." : "Se connecter"}</span>
-        <ArrowRight className="w-4 h-4" />
+        {loading
+          ? lang === "fr"
+            ? "Connexion..."
+            : "Signing in..."
+          : lang === "fr"
+            ? "Se connecter"
+            : "Sign in"}
       </button>
     </form>
   );

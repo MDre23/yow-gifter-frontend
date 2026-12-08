@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { MessageSquare, HandHeart } from "lucide-react";
+import { MessageSquare } from "lucide-react";
+import { useUiPreferences } from "@/providers";
 
 interface FifoQueueSectionProps {
   userQueueStatus: "NONE" | "PRIORITY" | "WAITING";
@@ -11,7 +12,7 @@ interface FifoQueueSectionProps {
   formatTime: (seconds: number) => string;
   onJoinQueue: () => void;
   onCancelRequest: () => void;
-  donationId?: string; 
+  donationId?: string;
 }
 
 export default function FifoQueueSection({
@@ -24,99 +25,100 @@ export default function FifoQueueSection({
   onCancelRequest,
   donationId,
 }: FifoQueueSectionProps) {
-  // On prépare le lien de redirection avec l'ID du don
+  const { lang } = useUiPreferences();
   const messagesLink = donationId ? `/messages?donation=${donationId}` : "/messages";
 
   return (
-    <div className="rounded-2xl border p-5 transition-all bg-slate-50 border-slate-200">
-      
-      {/* CAS 1 : Prioritaire (Rang #1) */}
+    <div className="pt-5 border-t border-[#E5E7E6] dark:border-[#262F2B]">
       {userQueueStatus === "PRIORITY" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-              Bénéficiaire Prioritaire (Rang #1)
+          <div className="flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-[10px] bg-[#EFF5F1] dark:bg-[#0F1915] text-[#0A5C46] dark:text-[#10B981] text-xs font-semibold">
+              {lang === "fr" ? "Prioritaire (#1)" : "Priority (#1)"}
             </span>
-            <span className="text-xs font-mono font-bold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-              Délai : {formatTime(timeLeft)}
+            <span className="text-xs font-mono font-semibold text-[#5A615E] dark:text-[#A1ABA6]">
+              {lang === "fr" ? "Délai :" : "Time left:"} {formatTime(timeLeft)}
             </span>
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Vous êtes le premier demandeur pour cet objet. Vous disposez d&apos;un délai exclusif pour convenir du rendez-vous de remise avec le donateur.
+          <p className="text-xs text-[#5A615E] dark:text-[#A1ABA6] leading-relaxed">
+            {lang === "fr"
+              ? "Vous êtes le premier demandeur pour cet objet. Convenez du rendez-vous avec le donateur."
+              : "You are first in line for this item. Schedule a pickup with the donor."}
           </p>
 
-          <div className="pt-2 flex flex-col gap-2">
+          <div className="flex flex-col gap-2.5">
             <Link
               href={messagesLink}
-              className="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm text-center flex items-center justify-center gap-2 transition-all"
+              className="w-full h-11 bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] font-semibold text-sm rounded-[12px] flex items-center justify-center gap-2 transition-colors"
             >
               <MessageSquare className="w-4 h-4" />
-              <span>Contacter le donateur & fixer le RDV</span>
+              <span>
+                {lang === "fr" ? "Contacter & fixer le RDV" : "Message & schedule pickup"}
+              </span>
             </Link>
 
             <button
               type="button"
               onClick={onCancelRequest}
-              className="w-full py-2.5 bg-white hover:bg-red-50 text-red-600 border border-red-200 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+              className="w-full h-10 bg-[#FFFFFF] dark:bg-[#141917] hover:bg-red-500/10 text-red-600 dark:text-red-400 border border-[#E5E7E6] dark:border-[#262F2B] text-xs font-semibold rounded-[12px] transition-colors cursor-pointer"
             >
-              Se désister (céder au demandeur suivant)
+              {lang === "fr"
+                ? "Se désister (céder au suivant)"
+                : "Step aside (pass to next person)"}
             </button>
           </div>
         </div>
       )}
 
-      {/* CAS 2 : En attente dans la file (Rang #2, #3...) */}
       {userQueueStatus === "WAITING" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
-              File d&apos;attente : Position #{queuePosition}
+          <div className="flex items-center justify-between gap-2">
+            <span className="px-2.5 py-1 rounded-[10px] bg-amber-500/10 text-amber-600 dark:text-amber-400 text-xs font-semibold">
+              {lang === "fr" ? `Position #${queuePosition}` : `Position #${queuePosition}`}
             </span>
-            <span className="text-xs text-slate-500">
-              Total en file : {totalQueue}
+            <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+              {totalQueue} {lang === "fr" ? "en file" : "in queue"}
             </span>
           </div>
 
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Un autre bénéficiaire est actuellement en échange avec le donateur. En cas de désistement ou d&apos;expiration de son délai, vous passerez automatiquement au rang supérieur.
+          <p className="text-xs text-[#5A615E] dark:text-[#A1ABA6] leading-relaxed">
+            {lang === "fr"
+              ? "Un autre bénéficiaire est en échange avec le donateur. S'il se désiste, vous passez au rang supérieur."
+              : "Another neighbor is currently coordinating pickup. If they step aside, you move up automatically."}
           </p>
 
           <button
             type="button"
             onClick={onCancelRequest}
-            className="w-full py-2.5 bg-white hover:bg-slate-100 text-slate-600 border border-slate-300 text-xs font-semibold rounded-xl transition-colors cursor-pointer"
+            className="w-full h-10 bg-[#FFFFFF] dark:bg-[#141917] hover:bg-[#F2F3F2] dark:hover:bg-[#1B221F] text-[#5A615E] dark:text-[#A1ABA6] border border-[#E5E7E6] dark:border-[#262F2B] text-xs font-semibold rounded-[12px] transition-colors cursor-pointer"
           >
-            Quitter la file d&apos;attente
+            {lang === "fr" ? "Quitter la file d'attente" : "Leave queue"}
           </button>
         </div>
       )}
 
-      {/* CAS 3 : Aucun statut */}
       {userQueueStatus === "NONE" && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-700">
-              Ordre d&apos;arrivée équitable
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-[#5A615E] dark:text-[#A1ABA6]">
+              {lang === "fr" ? "Attribution par ordre d'arrivée." : "Assigned first come, first served."}
             </span>
-            <span className="text-xs text-slate-500">
+            <span className="text-[#5A615E] dark:text-[#A1ABA6]">
               {totalQueue === 0
-                ? "Aucun demandeur en attente"
-                : `${totalQueue} personne(s) en file`}
+                ? lang === "fr"
+                  ? "Aucune demande"
+                  : "No requests"
+                : `${totalQueue} ${lang === "fr" ? "en file" : "in queue"}`}
             </span>
           </div>
-
-          <p className="text-xs text-slate-500 leading-relaxed">
-            Premier demandeur, premier servi. Si vous êtes le premier à faire la demande, l&apos;objet vous est automatiquement réservé.
-          </p>
 
           <button
             type="button"
             onClick={onJoinQueue}
-            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm rounded-xl shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full h-12 bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] font-semibold text-sm rounded-[12px] transition-colors flex items-center justify-center cursor-pointer"
           >
-            <HandHeart className="w-4 h-4" />
-            <span>Demander cet objet</span>
+            {lang === "fr" ? "Demander cet objet" : "Request this item"}
           </button>
         </div>
       )}

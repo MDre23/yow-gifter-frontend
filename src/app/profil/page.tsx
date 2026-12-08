@@ -77,44 +77,56 @@ export default function ProfilPage() {
     : "Mon profil";
 
   const empty = (text: string, href: string, cta: string) => (
-    <div className="bg-white rounded-[28px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] p-10 text-center">
-      <p className="text-sm text-slate-500">{text}</p>
-      <Link href={href} className="inline-flex items-center h-10 px-5 mt-4 rounded-full bg-[#004e3e] hover:bg-[#0d6854] text-white text-sm font-medium transition-colors">
+    <div className="py-12 text-center">
+      <p className="text-sm text-[#5A615E] dark:text-[#A1ABA6]">{text}</p>
+      <Link
+        href={href}
+        className="inline-flex items-center h-10 px-5 mt-4 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold transition-colors"
+      >
         {cta}
       </Link>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-[#f4f6f5] flex flex-col">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E0D] text-[#111312] dark:text-[#F1F4F2] flex flex-col">
       <AppHeader />
-      <main className="flex-1 pt-20 sm:pt-24 pb-10">
+      <main className="flex-1 pt-24 pb-12">
         <div className="max-w-3xl mx-auto px-4 sm:px-6">
-          {/* ON PASSE L'AVATAR ICI */}
           <ProfileCard
             username={displayName || "Mon profil"}
             avatarUrl={profile?.avatarUrl}
             city={profile?.city || "Yaoundé"}
             neighborhood={profile?.neighborhood || "Melen"}
+            bio={profile?.bio}
             donationsCount={myDonations.length}
             receivedCount={myRequests.filter((r) => r.status === "COMPLETED").length}
           />
-          <ProfileTabs activeTab={activeTab} donationsCount={myDonations.length} requestsCount={myRequests.length} onSelectTab={setActiveTab} />
-          
+          <ProfileTabs
+            activeTab={activeTab}
+            donationsCount={myDonations.length}
+            requestsCount={myRequests.length}
+            onSelectTab={setActiveTab}
+          />
+
           {loading ? (
-            <div className="space-y-3" aria-busy="true">
+            <div className="divide-y divide-[#E5E7E6] dark:divide-[#262F2B]" aria-busy="true">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="bg-white rounded-[24px] shadow-[0_6px_24px_rgba(15,23,42,0.05)] flex items-center gap-4 p-3 animate-pulse">
-                  <div className="w-16 h-16 rounded-[18px] bg-slate-100" />
+                <div key={i} className="flex items-center gap-4 py-4 animate-pulse">
+                  <div className="w-12 h-12 rounded-[12px] bg-[#F2F3F2] dark:bg-[#1B221F]" />
                   <div className="flex-1 space-y-2">
-                    <div className="h-3 w-1/2 rounded-full bg-slate-100" />
-                    <div className="h-3 w-1/3 rounded-full bg-slate-100" />
+                    <div className="h-3.5 w-1/2 rounded-[10px] bg-[#F2F3F2] dark:bg-[#1B221F]" />
+                    <div className="h-3 w-1/3 rounded-[10px] bg-[#F2F3F2] dark:bg-[#1B221F]" />
                   </div>
                 </div>
               ))}
             </div>
           ) : activeTab === "donations" ? (
-            myDonations.length > 0 ? <UserDonationsList donations={myDonations} /> : empty("Vous n'avez publié aucun don.", "/donner", "Donner un objet")
+            myDonations.length > 0 ? (
+              <UserDonationsList donations={myDonations} />
+            ) : (
+              empty("Vous n'avez publié aucun don.", "/donner", "Donner un objet")
+            )
           ) : myRequests.length > 0 ? (
             <UserRequestsList requests={myRequests} />
           ) : (

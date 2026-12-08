@@ -60,10 +60,10 @@ export default async function ExplorerPage({ searchParams }: { searchParams: Pro
   const page = Math.max(1, Number.parseInt(pageParam ?? "1", 10) || 1);
 
   return (
-    <div className="min-h-screen bg-[#f4f6f5] flex flex-col">
+    <div className="min-h-screen bg-[#FAFAFA] dark:bg-[#0B0E0D] text-[#111312] dark:text-[#F1F4F2] flex flex-col">
       <AppHeader />
       <main className="flex-1 pt-20 sm:pt-24 pb-10 sm:pb-16">
-        <Suspense key={page} fallback={<div className="max-w-7xl mx-auto px-4 text-sm text-slate-500">Chargement...</div>}>
+        <Suspense key={page} fallback={<div className="max-w-7xl mx-auto px-4 text-sm text-[#5A615E] dark:text-[#A1ABA6]">Chargement...</div>}>
           <ExplorerData page={page} />
         </Suspense>
       </main>

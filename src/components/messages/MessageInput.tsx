@@ -11,14 +11,14 @@ interface MessageInputProps {
 export default function MessageInput({
   value,
   disabled = false,
-  placeholder = "Écrivez un message",
+  placeholder = "Écrire un message...",
   onChange,
   onSubmit,
 }: MessageInputProps) {
   return (
     <form
       onSubmit={onSubmit}
-      className="px-3 py-2.5 bg-white border-t border-slate-100 flex items-center gap-2 shrink-0"
+      className="px-3 py-2.5 bg-[#FAFAFA] dark:bg-[#0B0E0D] border-t border-[#E5E7E6] dark:border-[#262F2B] flex items-center gap-2 shrink-0"
     >
       <input
         type="text"
@@ -26,13 +26,13 @@ export default function MessageInput({
         disabled={disabled}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="flex-1 h-12 px-5 bg-[#f4f6f5] border border-transparent rounded-full text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-slate-200 focus:ring-2 focus:ring-[#004e3e]/10 disabled:opacity-50"
+        className="flex-1 h-10 px-4 bg-[#FFFFFF] dark:bg-[#141917] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-sm text-[#111312] dark:text-[#F1F4F2] placeholder:text-[#5A615E] dark:placeholder:text-[#A1ABA6] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] disabled:opacity-50 transition-colors"
       />
       <button
         type="submit"
         disabled={disabled || !value.trim()}
         aria-label="Envoyer"
-        className="w-12 h-12 shrink-0 rounded-full bg-[#004e3e] hover:bg-[#0d6854] disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer text-white"
+        className="w-10 h-10 shrink-0 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] disabled:opacity-40 flex items-center justify-center transition-colors cursor-pointer text-white dark:text-[#07241B]"
       >
         <Send className="w-4 h-4" />
       </button>

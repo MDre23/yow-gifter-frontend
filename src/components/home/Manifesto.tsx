@@ -1,64 +1,124 @@
-import { Lock, Scale, Feather, Users, CheckCircle2 } from 'lucide-react';
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { Heart, Scale, MessageCircle, QrCode, ArrowRight } from "lucide-react";
+import { useUiPreferences } from "@/providers";
 
 export default function Manifesto() {
+  const { lang } = useUiPreferences();
+
+  const items =
+    lang === "fr"
+      ? [
+          {
+            icon: Heart,
+            title: "100% gratuit",
+            desc: "Aucun prix, aucune commission. Uniquement du don libre.",
+          },
+          {
+            icon: Scale,
+            title: "Équité totale",
+            desc: "Attribution par ordre d'arrivée grâce à la file FIFO.",
+          },
+          {
+            icon: MessageCircle,
+            title: "Lien humain",
+            desc: "Messagerie privée simple pour convenir du retrait.",
+          },
+          {
+            icon: QrCode,
+            title: "Remise sereine",
+            desc: "Validation rapide par QR code lors de la rencontre.",
+          },
+        ]
+      : [
+          {
+            icon: Heart,
+            title: "100% free",
+            desc: "No price tags, no fees. Pure community giving.",
+          },
+          {
+            icon: Scale,
+            title: "Fair queue",
+            desc: "First come, first served through a transparent FIFO queue.",
+          },
+          {
+            icon: MessageCircle,
+            title: "Human connection",
+            desc: "Simple private chat to arrange pickup safely.",
+          },
+          {
+            icon: QrCode,
+            title: "Verified handoff",
+            desc: "Quick QR code confirmation when meeting in person.",
+          },
+        ];
+
   return (
-    <section className="py-16 bg-slate-50/60 border-t border-slate-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-8">
-        <div className="bg-white rounded-3xl p-6 lg:p-12 shadow-sm border border-slate-100">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-4">
-              <h2 className="text-2xl lg:text-3xl text-slate-900 font-bold">Un cadre numérique éthique, transparent et sécurisé</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Conçue pour favoriser la solidarité de proximité, le réemploi écologique et l'accès universel aux biens essentiels sans échange financier.
-              </p>
-              <div className="space-y-3 pt-2">
-                <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <Lock className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm text-slate-900 font-semibold">Confidentialité absolue</h4>
-                    <p className="text-xs text-slate-500">Aucun numéro de téléphone ni adresse exacte ne sont publiés. La géolocalisation est systématiquement arrondie au secteur de quartier.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <Scale className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm text-slate-900 font-semibold">Équité et courtoisie</h4>
-                    <p className="text-xs text-slate-500">Attribution bienveillante et transparente pour éviter tout accaparement ou dérive commerciale.</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 p-3 bg-slate-50 rounded-xl border border-slate-100">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 mt-0.5">
-                    <Feather className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm text-slate-900 font-semibold">Sobriété &amp; bas débit</h4>
-                    <p className="text-xs text-slate-500">Interface légère sans scripts lourds, optimisée pour fonctionner avec une très faible consommation de données mobiles.</p>
-                  </div>
-                </div>
-              </div>
+    <section className="py-16 lg:py-20 bg-[#07241B] text-[#F1F4F2]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <div className="lg:col-span-6">
+            <div className="relative aspect-[4/3] w-full rounded-[20px] overflow-hidden bg-[#083024]">
+              <Image
+                src="/images/imgf_objets.png"
+                alt="Objets partagés entre voisins"
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
+                className="object-cover"
+              />
             </div>
-            
-            <div className="lg:col-span-5 flex flex-col items-center justify-center">
-              <div className="w-full max-w-md bg-emerald-50/50 border border-emerald-100 rounded-2xl p-6 text-center space-y-4 shadow-xs">
-                <div className="w-16 h-16 mx-auto rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md">
-                  <Users className="w-8 h-8" />
-                </div>
-                <div>
-                  <h3 className="text-base text-slate-900 font-bold">Une initiative ouverte et neutre</h3>
-                  <p className="text-xs text-emerald-700 font-semibold mt-0.5">Pour le bien commun &amp; l'économie circulaire</p>
-                </div>
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  « Promouvoir une entraide matérielle concrète, digne et accessible à chaque citoyen et famille, sans exclusion ni spéculation. »
-                </p>
-                <div className="pt-2 flex items-center justify-center gap-4 text-emerald-800 text-xs font-medium">
-                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> 100% Non-lucratif</span>
-                  <span className="flex items-center gap-1.5"><CheckCircle2 className="w-4 h-4" /> Don de proximité</span>
-                </div>
-              </div>
+          </div>
+
+          <div className="lg:col-span-6 space-y-6">
+            <p className="text-xs font-semibold tracking-widest uppercase text-[#9BE564]">
+              {lang === "fr" ? "NOTRE MISSION" : "OUR MISSION"}
+            </p>
+            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
+              {lang === "fr" ? (
+                <>
+                  Agir avec cœur,{" "}
+                  <span className="text-[#10B981]">partager près de chez soi</span>
+                </>
+              ) : (
+                <>
+                  Act with care,{" "}
+                  <span className="text-[#10B981]">share right in your neighborhood</span>
+                </>
+              )}
+            </h2>
+            <p className="text-sm sm:text-base text-[#A1ABA6] leading-relaxed max-w-xl">
+              {lang === "fr"
+                ? "Yow Gifter rapproche les voisins autour d'un geste simple : transmettre ce qui ne sert plus plutôt que de le jeter, dans la dignité et la confiance."
+                : "Yow Gifter brings neighbors together around a simple gesture: passing on what is no longer needed instead of throwing it away, with dignity and trust."}
+            </p>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
+              {items.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.title} className="flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-[10px] bg-white/5 border border-white/10 text-[#10B981] flex items-center justify-center shrink-0 mt-0.5">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">{item.title}</h3>
+                      <p className="text-xs text-[#A1ABA6] mt-0.5 leading-relaxed">{item.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="pt-2">
+              <Link
+                href="#dons-disponibles"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-[12px] bg-[#10B981] hover:bg-[#059669] text-[#07241B] text-sm font-semibold transition-colors"
+              >
+                <span>{lang === "fr" ? "Voir les dons disponibles" : "Browse available items"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
           </div>
         </div>

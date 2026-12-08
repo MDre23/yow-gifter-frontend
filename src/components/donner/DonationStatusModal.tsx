@@ -14,62 +14,59 @@ export default function DonationStatusModal({ isOpen, status, onClose }: Donatio
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-2xl animate-in fade-in zoom-in-95 duration-200">
-        
+      <div className="w-full max-w-sm overflow-hidden rounded-[20px] border border-[#E5E7E6] dark:border-[#262F2B] bg-[#FFFFFF] dark:bg-[#141917] shadow-2xl">
         {status === "loading" ? (
           <div className="flex flex-col items-center p-8 text-center">
-            <div className="relative mb-6 flex h-20 w-20 items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-4 border-slate-100"></div>
-              <Loader2 className="h-10 w-10 animate-spin text-[#004e3e]" />
+            <div className="relative mb-5 flex h-16 w-16 items-center justify-center">
+              <Loader2 className="h-9 w-9 animate-spin text-[#0A5C46] dark:text-[#10B981]" />
             </div>
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="font-heading text-lg font-bold text-[#111312] dark:text-[#F1F4F2]">
               Publication en cours...
             </h3>
-            <p className="mt-2 text-sm text-slate-500">
-              Nous optimisons vos photos et enregistrons votre don. Veuillez patienter quelques instants.
+            <p className="mt-2 text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+              Nous optimisons vos photos et enregistrons votre don.
             </p>
-            
-            <div className="mt-6 w-full space-y-3 rounded-2xl bg-slate-50 p-4 text-xs font-medium text-slate-600">
+
+            <div className="mt-5 w-full space-y-2.5 rounded-[12px] bg-[#FAFAFA] dark:bg-[#1B221F] p-3.5 text-xs font-medium text-[#5A615E] dark:text-[#A1ABA6]">
               <div className="flex items-center gap-2">
-                <ImageIcon className="h-4 w-4 text-emerald-600" />
+                <ImageIcon className="h-4 w-4 text-[#0A5C46] dark:text-[#10B981]" />
                 <span>Compression des images...</span>
               </div>
               <div className="flex items-center gap-2">
-                <Database className="h-4 w-4 text-emerald-600" />
+                <Database className="h-4 w-4 text-[#0A5C46] dark:text-[#10B981]" />
                 <span>Sauvegarde sur le serveur...</span>
               </div>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center p-8 text-center animate-in slide-in-from-bottom-4 duration-300">
-            <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
-              <CheckCircle2 className="h-10 w-10" />
+          <div className="flex flex-col items-center p-8 text-center">
+            <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-[16px] bg-[#EFF5F1] dark:bg-[#0F1915] text-[#0A5C46] dark:text-[#10B981]">
+              <CheckCircle2 className="h-7 w-7" />
             </div>
-            <h3 className="text-xl font-bold text-slate-900">
+            <h3 className="font-heading text-xl font-bold text-[#111312] dark:text-[#F1F4F2]">
               Don publié avec succès !
             </h3>
-            <p className="mt-2 text-sm text-slate-500">
-              Votre objet est maintenant visible dans le catalogue. Les bénéficiaires peuvent désormais le demander.
+            <p className="mt-2 text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+              Votre objet est maintenant visible dans le catalogue.
             </p>
-            
-            <div className="mt-8 flex w-full flex-col gap-2">
+
+            <div className="mt-6 flex w-full flex-col gap-2">
               <Link
                 href="/explorer"
-                className="flex h-12 w-full items-center justify-center rounded-full bg-[#004e3e] text-sm font-semibold text-white transition-colors hover:bg-[#0d6854]"
+                className="flex h-11 w-full items-center justify-center rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-sm font-semibold text-white dark:text-[#07241B] transition-colors"
               >
-                Voir dans l'explorateur
+                Voir dans l&apos;explorateur
               </Link>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-12 w-full items-center justify-center rounded-full bg-slate-100 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-200"
+                className="flex h-11 w-full items-center justify-center rounded-[12px] bg-[#F2F3F2] dark:bg-[#1B221F] text-sm font-medium text-[#111312] dark:text-[#F1F4F2] transition-colors hover:bg-[#E5E7E6] dark:hover:bg-[#262F2B] cursor-pointer"
               >
                 Publier un autre don
               </button>
             </div>
           </div>
         )}
-        
       </div>
     </div>
   );

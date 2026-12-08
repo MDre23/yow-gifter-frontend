@@ -17,28 +17,30 @@ export default function MessageBubble({
   isRead = false,
   isDelivered = false,
 }: MessageBubbleProps) {
-  const tail = isFirstOfGroup ? (isMe ? "rounded-tr-md" : "rounded-tl-md") : "";
-
   return (
-    <div className={`flex ${isMe ? "justify-end" : "justify-start"} ${isFirstOfGroup ? "mt-2" : "mt-0.5"}`}>
+    <div className={`flex ${isMe ? "justify-end" : "justify-start"} ${isFirstOfGroup ? "mt-2.5" : "mt-1"}`}>
       <div
-        className={`max-w-[85%] sm:max-w-md px-3.5 pt-2 pb-1.5 rounded-2xl text-sm leading-relaxed ${tail} ${
+        className={`max-w-[85%] sm:max-w-md px-3.5 py-2 rounded-[16px] text-sm leading-relaxed ${
           isMe
-            ? "bg-[#004e3e] text-white"
-            : "bg-white text-slate-800 border border-slate-200/70"
+            ? "bg-[#0A5C46] dark:bg-[#10B981] text-white dark:text-[#07241B]"
+            : "bg-[#FFFFFF] dark:bg-[#141917] text-[#111312] dark:text-[#F1F4F2] border border-[#E5E7E6] dark:border-[#262F2B]"
         }`}
       >
         <span className="whitespace-pre-wrap break-words">{text}</span>
-        <span className={`float-right ml-3 mt-1.5 flex items-center gap-0.5 text-[10px] ${isMe ? "text-white/60" : "text-slate-400"}`}>
+        <span
+          className={`float-right ml-3 mt-1.5 flex items-center gap-0.5 text-[10px] ${
+            isMe ? "text-white/75 dark:text-[#07241B]/75" : "text-[#5A615E] dark:text-[#A1ABA6]"
+          }`}
+        >
           {timestamp}
           {isMe && (
             <>
               {isRead ? (
-                <CheckCheck className="w-3.5 h-3.5 text-[#53bdeb]" />
+                <CheckCheck className="w-3.5 h-3.5" />
               ) : isDelivered ? (
-                <CheckCheck className="w-3.5 h-3.5 text-white/60" />
+                <CheckCheck className="w-3.5 h-3.5 opacity-80" />
               ) : (
-                <Check className="w-3.5 h-3.5 text-white/60" />
+                <Check className="w-3.5 h-3.5 opacity-80" />
               )}
             </>
           )}
