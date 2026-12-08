@@ -20,13 +20,13 @@ const CITIES = ["Yaoundé", "Douala", "Buea", "Bafoussam"];
 
 export default function Hero() {
   const router = useRouter();
-  const { lang } = useUiPreferences();
+  const { lang, theme } = useUiPreferences(); // 👈 Ajout de 'theme' pour adapter les couleurs
   const [searchMode, setSearchMode] = useState<"find" | "give">("find");
   const [searchCategory, setSearchCategory] = useState("all");
   const [searchCity, setSearchCity] = useState("all");
   const christmas = isChristmasSeason();
 
-  // --- LOGIQUE DE PROXIMITÉ D'ORIGINE ---
+  // --- LOGIQUE DE PROXIMITÉ (RESTAURÉE) ---
   const primaryBtnRef = useRef<HTMLAnchorElement>(null);
   const secondaryBtnRef = useRef<HTMLAnchorElement>(null);
 
@@ -57,13 +57,22 @@ export default function Hero() {
     setSecondaryActive(false);
   };
 
-  const primaryOpacity = primaryActive ? 1 : 0.55 + primaryProximity * 0.37;
-  const primaryGlow = primaryActive ? "0 0 32px rgba(200, 243, 102, 0.95)" : `0 8px 25px rgba(200, 243, 102, ${0.12 + primaryProximity * 0.45})`;
+  // 🎨 APPLICATION DE TES NOUVELLES COULEURS DANS L'EFFET DE PROXIMITÉ
+  const isDark = theme === "dark";
+  
+  // Bouton Primaire : #0A5C46 (light) / #10B981 (dark)
+  const primaryBaseColor = isDark ? "16, 185, 129" : "10, 92, 70"; 
+  const primaryOpacity = primaryActive ? 1 : 0.85 + primaryProximity * 0.15;
+  const primaryGlow = primaryActive 
+    ? `0 0 32px rgba(${primaryBaseColor}, 0.5)` 
+    : `0 8px 25px rgba(${primaryBaseColor}, ${0.1 + primaryProximity * 0.3})`;
 
-  const secondaryBgOpacity = secondaryActive ? 0.45 : 0.08 + secondaryProximity * 0.2;
-  const secondaryBorderOpacity = secondaryActive ? 0.95 : 0.25 + secondaryProximity * 0.5;
-  const secondaryGlow = secondaryActive ? "0 0 28px rgba(200, 243, 102, 0.7)" : `0 8px 24px rgba(200, 243, 102, ${secondaryProximity * 0.25})`;
-  // --------------------------------------
+  // Bouton Secondaire : #FFFFFF (blanc dans les deux modes selon ton code)
+  const secondaryOpacity = secondaryActive ? 1 : 0.9 + secondaryProximity * 0.1;
+  const secondaryGlow = secondaryActive 
+    ? "0 0 28px rgba(255, 255, 255, 0.5)" 
+    : `0 8px 24px rgba(255, 255, 255, ${secondaryProximity * 0.2})`;
+  // -----------------------------------------
 
   const t =
     lang === "fr"
@@ -142,7 +151,6 @@ export default function Hero() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Colonne gauche (on étend à col-span-12 ou 11 pour prendre la place du cadran supprimé) */}
             <div className="lg:col-span-11 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-medium text-[#9BE564]">
                 {christmas && <Snowflake className="w-3.5 h-3.5 shrink-0" />}
@@ -159,6 +167,7 @@ export default function Hero() {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
+                {/* BOUTON PRIMAIRE : Effet + Tes couleurs */}
                 <Link
                   ref={primaryBtnRef}
                   href="/auth"
@@ -166,15 +175,17 @@ export default function Hero() {
                   onMouseUp={() => setPrimaryActive(false)}
                   onMouseLeave={() => setPrimaryActive(false)}
                   style={{
-                    backgroundColor: `rgba(200, 243, 102, ${primaryOpacity})`,
+                    backgroundColor: `rgba(${primaryBaseColor}, ${primaryOpacity})`,
                     boxShadow: primaryGlow,
                     transform: primaryActive ? "scale(0.98)" : `translateY(${-primaryProximity * 3}px) scale(${1 + primaryProximity * 0.03})`,
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-[#07241B] text-sm font-semibold transition-[transform,filter] duration-150 backdrop-blur-md border border-[#C8F366]/60"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-white dark:text-[#07241B] text-sm font-semibold transition-[transform,filter] duration-150 backdrop-blur-md border border-white/10"
                 >
                   <Heart className="w-4 h-4" />
                   <span>{t.ctaGive}</span>
                 </Link>
+
+                {/* BOUTON SECONDAIRE : Effet + Tes couleurs */}
                 <Link
                   ref={secondaryBtnRef}
                   href="#dons-disponibles"
@@ -182,12 +193,11 @@ export default function Hero() {
                   onMouseUp={() => setSecondaryActive(false)}
                   onMouseLeave={() => setSecondaryActive(false)}
                   style={{
-                    backgroundColor: secondaryActive ? "rgba(200, 243, 102, 0.35)" : `rgba(255, 255, 255, ${secondaryBgOpacity})`,
-                    borderColor: secondaryActive ? "rgba(200, 243, 102, 1)" : `rgba(247, 246, 245, ${secondaryBorderOpacity})`,
+                    backgroundColor: `rgba(255, 255, 255, ${secondaryOpacity})`,
                     boxShadow: secondaryGlow,
                     transform: secondaryActive ? "scale(0.98)" : `translateY(${-secondaryProximity * 3}px) scale(${1 + secondaryProximity * 0.03})`,
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-[#F7F6F5] border text-sm font-semibold transition-[transform,filter] duration-150 backdrop-blur-md"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-[#111312] text-sm font-semibold transition-[transform,filter] duration-150 backdrop-blur-md border border-transparent"
                 >
                   <Compass className="w-4 h-4" />
                   <span>{t.ctaExplore}</span>
@@ -217,7 +227,7 @@ export default function Hero() {
         </div>
       </section>
 
-      {/* Barre de recherche flottante */}
+      {/* Barre de recherche flottante (inchangée) */}
       <div className="relative z-20 max-w-4xl mx-auto px-4 sm:px-6 -mt-10">
         <form
           onSubmit={handleSearchSubmit}
