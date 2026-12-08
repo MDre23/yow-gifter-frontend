@@ -2,13 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Heart,
   Compass,
-  PlusCircle,
-  ShieldCheck,
   Search,
   MapPin,
   ArrowRight,
@@ -18,17 +16,54 @@ import ChristmasDecorations from "./ChristmasDecorations";
 import { isChristmasSeason } from "@/lib/season";
 import { useUiPreferences } from "@/providers";
 
-const QUICK_CATEGORIES = ["Livres", "Vêtements", "Mobilier", "Maison"];
 const CITIES = ["Yaoundé", "Douala", "Buea", "Bafoussam"];
 
 export default function Hero() {
   const router = useRouter();
   const { lang } = useUiPreferences();
-  const [selectedQuickCat, setSelectedQuickCat] = useState("Livres");
   const [searchMode, setSearchMode] = useState<"find" | "give">("find");
   const [searchCategory, setSearchCategory] = useState("all");
   const [searchCity, setSearchCity] = useState("all");
   const christmas = isChristmasSeason();
+
+  // --- LOGIQUE DE PROXIMITÉ D'ORIGINE ---
+  const primaryBtnRef = useRef<HTMLAnchorElement>(null);
+  const secondaryBtnRef = useRef<HTMLAnchorElement>(null);
+
+  const [primaryProximity, setPrimaryProximity] = useState(0);
+  const [secondaryProximity, setSecondaryProximity] = useState(0);
+  const [primaryActive, setPrimaryActive] = useState(false);
+  const [secondaryActive, setSecondaryActive] = useState(false);
+
+  const calculateProximity = (e: React.MouseEvent<HTMLElement>, element: HTMLElement | null) => {
+    if (!element) return 0;
+    const rect = element.getBoundingClientRect();
+    const btnCenterX = rect.left + rect.width / 2;
+    const btnCenterY = rect.top + rect.height / 2;
+    const distance = Math.hypot(e.clientX - btnCenterX, e.clientY - btnCenterY);
+    const maxDistance = 260;
+    return Math.max(0, Math.min(1, 1 - distance / maxDistance));
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    setPrimaryProximity(calculateProximity(e, primaryBtnRef.current));
+    setSecondaryProximity(calculateProximity(e, secondaryBtnRef.current));
+  };
+
+  const handleMouseLeave = () => {
+    setPrimaryProximity(0);
+    setSecondaryProximity(0);
+    setPrimaryActive(false);
+    setSecondaryActive(false);
+  };
+
+  const primaryOpacity = primaryActive ? 1 : 0.55 + primaryProximity * 0.37;
+  const primaryGlow = primaryActive ? "0 0 32px rgba(200, 243, 102, 0.95)" : `0 8px 25px rgba(200, 243, 102, ${0.12 + primaryProximity * 0.45})`;
+
+  const secondaryBgOpacity = secondaryActive ? 0.45 : 0.08 + secondaryProximity * 0.2;
+  const secondaryBorderOpacity = secondaryActive ? 0.95 : 0.25 + secondaryProximity * 0.5;
+  const secondaryGlow = secondaryActive ? "0 0 28px rgba(200, 243, 102, 0.7)" : `0 8px 24px rgba(200, 243, 102, ${secondaryProximity * 0.25})`;
+  // --------------------------------------
 
   const t =
     lang === "fr"
@@ -37,15 +72,10 @@ export default function Hero() {
           normalKicker: "Entraide locale · 100% gratuit",
           titleStart: "Ensemble, donnons une",
           titleAccent: "seconde vie",
-          subtitle:
-            "Chaque objet oublié chez vous peut illuminer le quotidien d'un voisin, d'un étudiant ou d'une famille près de chez vous.",
+          subtitle: "Chaque objet oublié chez vous peut illuminer le quotidien d'un voisin, d'un étudiant ou d'une famille près de chez vous.",
           ctaGive: "Donner un objet",
           ctaExplore: "Explorer les dons",
           community: "Rejoignez +850 voisins solidaires au Cameroun",
-          cardTitle: "Chaque don fait la différence",
-          cardSubtitle: "Choisissez une catégorie et offrez ou trouvez un objet gratuitement.",
-          cardBtn: "Publier un don gratuit",
-          cardTrust: "100% gratuit · 0 FCFA · Sans intermédiaire",
           tabFind: "Trouver un don",
           tabGive: "Offrir un objet",
           catLabel: "Catégorie",
@@ -61,15 +91,10 @@ export default function Hero() {
           normalKicker: "Local mutual aid · 100% free",
           titleStart: "Together, give objects a",
           titleAccent: "second life",
-          subtitle:
-            "Every unused item at home can brighten the day of a neighbor, student, or family right in your community.",
+          subtitle: "Every unused item at home can brighten the day of a neighbor, student, or family right in your community.",
           ctaGive: "Give an item",
           ctaExplore: "Explore items",
           community: "Join 850+ caring neighbors across Cameroon",
-          cardTitle: "Every gift makes a difference",
-          cardSubtitle: "Pick a category and offer or find an item for free.",
-          cardBtn: "Post a free gift",
-          cardTrust: "100% free · 0 FCFA · No middleman",
           tabFind: "Find an item",
           tabGive: "Give an item",
           catLabel: "Category",
@@ -96,8 +121,11 @@ export default function Hero() {
 
   return (
     <div className="relative">
-      <section className="relative overflow-hidden bg-[#07241B] text-[#F1F4F2] pt-24 pb-20 sm:pt-28 sm:pb-24">
-        {/* Image de fond existante subtilement fondue */}
+      <section 
+        onMouseMove={handleMouseMove} 
+        onMouseLeave={handleMouseLeave} 
+        className="relative overflow-hidden bg-[#07241B] text-[#F1F4F2] pt-24 pb-20 sm:pt-28 sm:pb-24"
+      >
         <div className="absolute inset-0 z-0">
           <Image
             src="/images/image3.png"
@@ -114,8 +142,8 @@ export default function Hero() {
 
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            {/* Colonne gauche */}
-            <div className="lg:col-span-7 space-y-6">
+            {/* Colonne gauche (on étend à col-span-12 ou 11 pour prendre la place du cadran supprimé) */}
+            <div className="lg:col-span-11 space-y-6">
               <div className="inline-flex items-center gap-2 text-xs font-medium text-[#9BE564]">
                 {christmas && <Snowflake className="w-3.5 h-3.5 shrink-0" />}
                 <span>{christmas ? t.season : t.normalKicker}</span>
@@ -132,15 +160,34 @@ export default function Hero() {
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Link
+                  ref={primaryBtnRef}
                   href="/auth"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] text-white text-sm font-semibold transition-colors"
+                  onMouseDown={() => setPrimaryActive(true)}
+                  onMouseUp={() => setPrimaryActive(false)}
+                  onMouseLeave={() => setPrimaryActive(false)}
+                  style={{
+                    backgroundColor: `rgba(200, 243, 102, ${primaryOpacity})`,
+                    boxShadow: primaryGlow,
+                    transform: primaryActive ? "scale(0.98)" : `translateY(${-primaryProximity * 3}px) scale(${1 + primaryProximity * 0.03})`,
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-[#07241B] text-sm font-semibold transition-[transform,filter] duration-150 backdrop-blur-md border border-[#C8F366]/60"
                 >
                   <Heart className="w-4 h-4" />
                   <span>{t.ctaGive}</span>
                 </Link>
                 <Link
+                  ref={secondaryBtnRef}
                   href="#dons-disponibles"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] bg-white hover:bg-[#F2F3F2] text-[#111312] text-sm font-semibold transition-colors"
+                  onMouseDown={() => setSecondaryActive(true)}
+                  onMouseUp={() => setSecondaryActive(false)}
+                  onMouseLeave={() => setSecondaryActive(false)}
+                  style={{
+                    backgroundColor: secondaryActive ? "rgba(200, 243, 102, 0.35)" : `rgba(255, 255, 255, ${secondaryBgOpacity})`,
+                    borderColor: secondaryActive ? "rgba(200, 243, 102, 1)" : `rgba(247, 246, 245, ${secondaryBorderOpacity})`,
+                    boxShadow: secondaryGlow,
+                    transform: secondaryActive ? "scale(0.98)" : `translateY(${-secondaryProximity * 3}px) scale(${1 + secondaryProximity * 0.03})`,
+                  }}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-[#F7F6F5] border text-sm font-semibold transition-[transform,filter] duration-150 backdrop-blur-md"
                 >
                   <Compass className="w-4 h-4" />
                   <span>{t.ctaExplore}</span>
@@ -164,49 +211,6 @@ export default function Hero() {
                   ))}
                 </div>
                 <span className="text-xs sm:text-sm text-[#F1F4F2]/80">{t.community}</span>
-              </div>
-            </div>
-
-            {/* Colonne droite : carte rapide desktop */}
-            <div className="hidden lg:block lg:col-span-5">
-              <div className="rounded-[20px] bg-[#FFFFFF] dark:bg-[#141917] border border-[#E5E7E6] dark:border-[#262F2B] p-6 shadow-xl text-[#111312] dark:text-[#F1F4F2]">
-                <h2 className="font-heading text-lg font-bold">{t.cardTitle}</h2>
-                <p className="text-xs text-[#5A615E] dark:text-[#A1ABA6] mt-1">
-                  {t.cardSubtitle}
-                </p>
-
-                <div className="grid grid-cols-2 gap-2.5 my-5">
-                  {QUICK_CATEGORIES.map((cat) => {
-                    const active = selectedQuickCat === cat;
-                    return (
-                      <button
-                        key={cat}
-                        type="button"
-                        onClick={() => setSelectedQuickCat(cat)}
-                        className={`h-10 px-3 rounded-[12px] text-sm font-medium transition-colors cursor-pointer ${
-                          active
-                            ? "bg-[#0A5C46] dark:bg-[#10B981] text-white dark:text-[#07241B]"
-                            : "bg-[#F2F3F2] dark:bg-[#1B221F] text-[#111312] dark:text-[#F1F4F2] hover:bg-[#EFF5F1] dark:hover:bg-[#0F1915]"
-                        }`}
-                      >
-                        {cat}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <Link
-                  href="/auth"
-                  className="w-full h-11 rounded-[12px] bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>{t.cardBtn}</span>
-                </Link>
-
-                <p className="mt-4 flex items-center justify-center gap-1.5 text-[11px] text-[#5A615E] dark:text-[#A1ABA6]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0A5C46] dark:text-[#10B981]" />
-                  <span>{t.cardTrust}</span>
-                </p>
               </div>
             </div>
           </div>
@@ -248,10 +252,7 @@ export default function Hero() {
 
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
             <div className="sm:col-span-4">
-              <label
-                htmlFor="hero-category"
-                className="block text-[11px] font-medium text-[#5A615E] dark:text-[#A1ABA6] mb-1"
-              >
+              <label htmlFor="hero-category" className="block text-[11px] font-medium text-[#5A615E] dark:text-[#A1ABA6] mb-1">
                 {t.catLabel}
               </label>
               <select
@@ -270,10 +271,7 @@ export default function Hero() {
             </div>
 
             <div className="sm:col-span-5">
-              <label
-                htmlFor="hero-city"
-                className="block text-[11px] font-medium text-[#5A615E] dark:text-[#A1ABA6] mb-1"
-              >
+              <label htmlFor="hero-city" className="block text-[11px] font-medium text-[#5A615E] dark:text-[#A1ABA6] mb-1">
                 {t.cityLabel}
               </label>
               <div className="relative">
