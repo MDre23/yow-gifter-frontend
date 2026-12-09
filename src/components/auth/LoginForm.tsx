@@ -23,7 +23,7 @@ export default function LoginForm() {
       await authService.login(identifier, password);
       router.push("/explorer");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Identifiants incorrects.";
+      const msg = err instanceof Error ? err.message : (lang === "fr" ? "Identifiants incorrects." : "Invalid credentials.");
       setError(msg);
     } finally {
       setLoading(false);
@@ -47,7 +47,7 @@ export default function LoginForm() {
           required
           value={identifier}
           onChange={(e) => setIdentifier(e.target.value)}
-          placeholder="nom@exemple.cm"
+          placeholder={lang === "fr" ? "nom@exemple.cm" : "name@example.com"}
           className="w-full h-11 px-3.5 bg-[#FFFFFF] dark:bg-[#1B221F] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-sm text-[#111312] dark:text-[#F1F4F2] placeholder:text-[#5A615E] dark:placeholder:text-[#A1ABA6] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] transition-colors"
         />
       </div>
@@ -101,12 +101,8 @@ export default function LoginForm() {
         className="w-full h-11 bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold rounded-[12px] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-70"
       >
         {loading
-          ? lang === "fr"
-            ? "Connexion..."
-            : "Signing in..."
-          : lang === "fr"
-            ? "Se connecter"
-            : "Sign in"}
+          ? lang === "fr" ? "Connexion..." : "Signing in..."
+          : lang === "fr" ? "Se connecter" : "Sign in"}
       </button>
     </form>
   );

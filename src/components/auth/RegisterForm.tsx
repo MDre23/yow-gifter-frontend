@@ -60,29 +60,50 @@ export default function RegisterForm() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
 
+  // 🎯 Validation bilingue
   const validate = (): FieldErrors => {
     const errors: FieldErrors = {};
+    const t = {
+      fr: {
+        usernameLen: `Entre ${LIMITS.username.min} et ${LIMITS.username.max} caractères.`,
+        usernameInvalid: "Lettres, chiffres, _ et - uniquement.",
+        ageRange: `Entre ${LIMITS.age.min} et ${LIMITS.age.max} ans.`,
+        phoneInvalid: "Numéro camerounais invalide (9 chiffres, commence par 6).",
+        emailRequired: "E-mail obligatoire (max 100 caractères).",
+        emailInvalid: "Format d'e-mail invalide.",
+        neighborhoodReq: "Sélectionnez un quartier.",
+        passwordInvalid: "Min. 8 caractères, au moins une lettre et un chiffre (max 64).",
+        charteReq: "Vous devez accepter la charte.",
+      },
+      en: {
+        usernameLen: `Between ${LIMITS.username.min} and ${LIMITS.username.max} characters.`,
+        usernameInvalid: "Letters, numbers, _ and - only.",
+        ageRange: `Between ${LIMITS.age.min} and ${LIMITS.age.max} years old.`,
+        phoneInvalid: "Invalid Cameroonian number (9 digits, starts with 6).",
+        emailRequired: "Email required (max 100 characters).",
+        emailInvalid: "Invalid email format.",
+        neighborhoodReq: "Please select a neighborhood.",
+        passwordInvalid: "Min. 8 characters, at least one letter and one number (max 64).",
+        charteReq: "You must accept the charter.",
+      }
+    }[lang];
+
     const u = sanitizeText(username);
-    if (u.length < LIMITS.username.min || u.length > LIMITS.username.max)
-      errors.username = `Entre ${LIMITS.username.min} et ${LIMITS.username.max} caractères.`;
-    else if (!isValidUsername(u)) errors.username = "Lettres, chiffres, _ et - uniquement.";
+    if (u.length < LIMITS.username.min || u.length > LIMITS.username.max) errors.username = t.usernameLen;
+    else if (!isValidUsername(u)) errors.username = t.usernameInvalid;
 
     const ageNum = parseInt(age, 10);
-    if (age && (ageNum < LIMITS.age.min || ageNum > LIMITS.age.max))
-      errors.age = `Entre ${LIMITS.age.min} et ${LIMITS.age.max} ans.`;
+    if (age && (ageNum < LIMITS.age.min || ageNum > LIMITS.age.max)) errors.age = t.ageRange;
 
-    if (!isValidCameroonPhone(phone))
-      errors.phone = "Numéro camerounais invalide (9 chiffres, commence par 6).";
+    if (!isValidCameroonPhone(phone)) errors.phone = t.phoneInvalid;
 
     const em = sanitizeText(email).toLowerCase();
-    if (!em || em.length > LIMITS.email.max)
-      errors.email = "E-mail obligatoire (max 100 caractères).";
-    else if (!isValidEmail(em)) errors.email = "Format d'e-mail invalide.";
+    if (!em || em.length > LIMITS.email.max) errors.email = t.emailRequired;
+    else if (!isValidEmail(em)) errors.email = t.emailInvalid;
 
-    if (!neighborhood) errors.neighborhood = "Sélectionnez un quartier.";
-    if (!isValidPassword(password))
-      errors.password = "Min. 8 caractères, au moins une lettre et un chiffre (max 64).";
-    if (!charteAccepted) errors.charte = "Vous devez accepter la charte.";
+    if (!neighborhood) errors.neighborhood = t.neighborhoodReq;
+    if (!isValidPassword(password)) errors.password = t.passwordInvalid;
+    if (!charteAccepted) errors.charte = t.charteReq;
 
     return errors;
   };
@@ -106,7 +127,7 @@ export default function RegisterForm() {
       });
       router.push("/explorer");
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erreur lors de l'inscription.";
+      const msg = err instanceof Error ? err.message : (lang === "fr" ? "Erreur lors de l'inscription." : "Registration error.");
       setError(msg);
     } finally {
       setLoading(false);
@@ -121,10 +142,7 @@ export default function RegisterForm() {
   return (
     <form className="space-y-3" onSubmit={handleSubmit} noValidate>
       {error && (
-        <div
-          role="alert"
-          className="p-2.5 rounded-[12px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-medium"
-        >
+        <div role="alert" className="p-2.5 rounded-[12px] bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-xs font-medium">
           {error}
         </div>
       )}
@@ -143,7 +161,7 @@ export default function RegisterForm() {
             const v = e.target.value.replace(/[^a-zA-Z0-9_-]/g, "");
             setUsername(v.slice(0, LIMITS.username.max));
           }}
-          placeholder="Ex : Marie_K"
+          placeholder={lang === "fr" ? "Ex : Marie_K" : "Ex: Marie_K"}
           className={inputClass}
         />
         {fieldErrors.username && <p className={errorText}>{fieldErrors.username}</p>}
@@ -195,7 +213,7 @@ export default function RegisterForm() {
           maxLength={LIMITS.email.max}
           value={email}
           onChange={(e) => setEmail(e.target.value.slice(0, LIMITS.email.max))}
-          placeholder="nom@exemple.cm"
+          placeholder={lang === "fr" ? "nom@exemple.cm" : "name@example.com"}
           className={inputClass}
         />
         {fieldErrors.email && <p className={errorText}>{fieldErrors.email}</p>}
@@ -222,9 +240,7 @@ export default function RegisterForm() {
             maxLength={LIMITS.password.max}
             value={password}
             onChange={(e) => setPassword(e.target.value.slice(0, LIMITS.password.max))}
-            placeholder={
-              lang === "fr" ? "Min. 8 caractères, lettre + chiffre" : "Min. 8 chars, letter + number"
-            }
+            placeholder={lang === "fr" ? "Min. 8 caractères, lettre + chiffre" : "Min. 8 chars, letter + number"}
             className="w-full h-10 pl-3.5 pr-11 bg-[#FFFFFF] dark:bg-[#1B221F] border border-[#E5E7E6] dark:border-[#262F2B] rounded-[12px] text-sm text-[#111312] dark:text-[#F1F4F2] placeholder:text-[#5A615E] dark:placeholder:text-[#A1ABA6] focus:outline-none focus:border-[#0A5C46] dark:focus:border-[#10B981] transition-colors"
           />
           <button
@@ -239,25 +255,28 @@ export default function RegisterForm() {
         {fieldErrors.password && <p className={errorText}>{fieldErrors.password}</p>}
       </div>
 
-      <label className="flex items-start gap-2 cursor-pointer select-none pt-1">
-        <input
-          type="checkbox"
-          checked={charteAccepted}
-          onChange={(e) => setCharteAccepted(e.target.checked)}
-          className="w-4 h-4 mt-0.5 rounded accent-[#0A5C46] dark:accent-[#10B981]"
-        />
-        <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
-          {lang === "fr" ? "J'accepte la " : "I accept the "}
-          <Link
-            href="#"
-            className="text-[#0A5C46] dark:text-[#10B981] font-medium hover:underline"
-          >
-            {lang === "fr" ? "charte de partage solidaire" : "community sharing charter"}
-          </Link>
-          .
-        </span>
-      </label>
-      {fieldErrors.charte && <p className={errorText}>{fieldErrors.charte}</p>}
+      <div>
+        <label className="flex items-start gap-2 cursor-pointer select-none pt-1">
+          <input
+            type="checkbox"
+            checked={charteAccepted}
+            onChange={(e) => setCharteAccepted(e.target.checked)}
+            className="w-4 h-4 mt-0.5 rounded accent-[#0A5C46] dark:accent-[#10B981]"
+          />
+          <span className="text-xs text-[#5A615E] dark:text-[#A1ABA6]">
+            {lang === "fr" ? "J'accepte la " : "I accept the "}
+            {/* 🔗 LIEN CORRIGÉ VERS LA POLITIQUE DE CONFIDENTIALITÉ */}
+            <Link
+              href="/politique-de-confidentialite"
+              className="text-[#0A5C46] dark:text-[#10B981] font-medium hover:underline"
+            >
+              {lang === "fr" ? "charte de partage solidaire" : "community sharing charter"}
+            </Link>
+            .
+          </span>
+        </label>
+        {fieldErrors.charte && <p className={errorText}>{fieldErrors.charte}</p>}
+      </div>
 
       <button
         type="submit"
@@ -265,12 +284,8 @@ export default function RegisterForm() {
         className="w-full h-11 bg-[#0A5C46] hover:bg-[#084B39] dark:bg-[#10B981] dark:hover:bg-[#059669] text-white dark:text-[#07241B] text-sm font-semibold rounded-[12px] transition-colors flex items-center justify-center cursor-pointer disabled:opacity-70"
       >
         {loading
-          ? lang === "fr"
-            ? "Création..."
-            : "Creating..."
-          : lang === "fr"
-            ? "Créer mon compte"
-            : "Create account"}
+          ? lang === "fr" ? "Création..." : "Creating..."
+          : lang === "fr" ? "Créer mon compte" : "Create account"}
       </button>
     </form>
   );
