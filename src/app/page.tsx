@@ -52,11 +52,10 @@ export default function HomePage() {
         >
           <HomeProductGrid />
         </Suspense>
-        <ImpactMetrics />
-        <Manifesto />
         <HowItWorks />
+        
         <PwaShowcase />
-        <CTA />
+        <Manifesto />
       </main>
       <Footer />
     </div>

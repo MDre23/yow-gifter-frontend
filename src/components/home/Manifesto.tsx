@@ -1,125 +1,131 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { Heart, Scale, MessageCircle, QrCode, ArrowRight } from "lucide-react";
+import Link from "next/link";
+import { Handshake, ShieldAlert, Lock, ArrowRight, CalendarClock } from "lucide-react";
 import { useUiPreferences } from "@/providers";
 
 export default function Manifesto() {
   const { lang } = useUiPreferences();
 
-  const items =
+  const t =
     lang === "fr"
-      ? [
-          {
-            icon: Heart,
-            title: "100% gratuit",
-            desc: "Aucun prix, aucune commission. Uniquement du don libre.",
-          },
-          {
-            icon: Scale,
-            title: "Équité totale",
-            desc: "Attribution par ordre d'arrivée grâce à la file FIFO.",
-          },
-          {
-            icon: MessageCircle,
-            title: "Lien humain",
-            desc: "Messagerie privée simple pour convenir du retrait.",
-          },
-          {
-            icon: QrCode,
-            title: "Remise sereine",
-            desc: "Validation rapide par QR code lors de la rencontre.",
-          },
-        ]
-      : [
-          {
-            icon: Heart,
-            title: "100% free",
-            desc: "No price tags, no fees. Pure community giving.",
-          },
-          {
-            icon: Scale,
-            title: "Fair queue",
-            desc: "First come, first served through a transparent FIFO queue.",
-          },
-          {
-            icon: MessageCircle,
-            title: "Human connection",
-            desc: "Simple private chat to arrange pickup safely.",
-          },
-          {
-            icon: QrCode,
-            title: "Verified handoff",
-            desc: "Quick QR code confirmation when meeting in person.",
-          },
-        ];
+      ? {
+          kicker: "NOTRE CHARTE",
+          title: "Entraide, respect et sécurité",
+          subtitle: "Chez Yow Gifter, tout repose sur la confiance entre membres. Pour que l'expérience reste simple, saine et agréable pour tout le monde, voici nos règles d'or.",
+          rule1Title: "Le respect avant tout",
+          rule1Desc: "Ici, tout le monde est logé à la même enseigne : pas de jugement, pas de discrimination. Donner est un geste solidaire et spontané, qui se fait toujours avec bienveillance et sans rien attendre en retour.",
+          rule2Title: "Zéro tolérance face aux arnaques",
+          rule2Desc: "Sur Yow Gifter, tout est 100 % gratuit. Ne sortez jamais votre portefeuille : si quelqu'un vous réclame de l'argent (frais de livraison, réservation, caution...), bloquez et signalez le compte immédiatement. Pour vos remises en main propre, donnez-vous toujours rendez-vous dans un lieu public et fréquenté.",
+          rule3Title: "Ponctualité et transparence",
+          rule3Desc: "Un rendez-vous pris est un engagement. Si vous ne pouvez plus venir, prévenez rapidement pour ne pas laisser l'autre personne dans l'attente. Côté objets, soyez transparents sur l'état réel du don : ce qui est évident pour vous ne l'est pas forcément pour les autres.",
+          privacyLink: "Votre vie privée est entre de bonnes mains",
+          privacyBtn: "Lire notre Politique de confidentialité",
+        }
+      : {
+          kicker: "OUR CHARTER",
+          title: "Mutual aid, respect and security",
+          subtitle: "At Yow Gifter, everything relies on trust between members. To keep the experience simple, healthy and enjoyable for everyone, here are our golden rules.",
+          rule1Title: "Respect above all",
+          rule1Desc: "Here, everyone is on the same level: no judgment, no discrimination. Giving is a supportive and spontaneous gesture, always done with kindness and without expecting anything in return.",
+          rule2Title: "Zero tolerance for scams",
+          rule2Desc: "On Yow Gifter, everything is 100% free. Never take out your wallet: if someone asks you for money (delivery fees, reservation, deposit...), block and report the account immediately. For your handovers, always meet in a public and busy place.",
+          rule3Title: "Punctuality and transparency",
+          rule3Desc: "A scheduled meeting is a commitment. If you can no longer come, let the other person know quickly so they aren't left waiting. Regarding items, be transparent about the real condition of the donation: what is obvious to you may not be to others.",
+          privacyLink: "Your privacy is in good hands",
+          privacyBtn: "Read our Privacy Policy",
+        };
 
   return (
-    <section className="py-16 lg:py-20 bg-[#07241B] text-[#F1F4F2]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          <div className="lg:col-span-6">
-            <div className="relative aspect-[4/3] w-full rounded-[20px] overflow-hidden bg-[#083024]">
-              <Image
-                src="/images/imgf_objets.png"
-                alt="Objets partagés entre voisins"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+    <section className="relative overflow-hidden py-16 lg:py-24 bg-[#07241B] text-[#F1F4F2]">
+      {/* 🎨 Texture de fond */}
+      <div className="absolute inset-0 z-0 pointer-events-none opacity-20 mix-blend-overlay">
+        <Image
+          src="/images/imgfontManifesto.png"
+          alt="Texture de fond"
+          fill
+          sizes="100vw"
+          className="object-cover"
+        />
+      </div>
+
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* En-tête de la section */}
+        <div className="text-center max-w-2xl mx-auto mb-8">
+          <p className="text-xs font-semibold tracking-widest uppercase text-[#9BE564] mb-3">
+            {t.kicker}
+          </p>
+          <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
+            {t.title}
+          </h2>
+          <p className="mt-3 text-sm sm:text-base text-[#A1ABA6] leading-relaxed">
+            {t.subtitle}
+          </p>
+        </div>
+
+        {/* Carte principale (Paddings et espacements réduits) */}
+        <div className="rounded-[24px] bg-white/5 backdrop-blur-md border border-white/10 p-5 sm:p-8 shadow-2xl space-y-4">
+          
+          {/* Règle 1 */}
+          <div className="flex flex-col sm:flex-row gap-4 items-start">
+            <div className="w-11 h-11 rounded-2xl bg-[#10B981]/20 text-[#10B981] flex items-center justify-center shrink-0">
+              <Handshake className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-white mb-0.5">{t.rule1Title}</h3>
+              <p className="text-sm text-[#A1ABA6] leading-relaxed">
+                {t.rule1Desc}
+              </p>
             </div>
           </div>
 
-          <div className="lg:col-span-6 space-y-6">
-            <p className="text-xs font-semibold tracking-widest uppercase text-[#9BE564]">
-              {lang === "fr" ? "NOTRE MISSION" : "OUR MISSION"}
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
-              {lang === "fr" ? (
-                <>
-                  Agir avec cœur,{" "}
-                  <span className="text-[#10B981]">partager près de chez soi</span>
-                </>
-              ) : (
-                <>
-                  Act with care,{" "}
-                  <span className="text-[#10B981]">share right in your neighborhood</span>
-                </>
-              )}
-            </h2>
-            <p className="text-sm sm:text-base text-[#A1ABA6] leading-relaxed max-w-xl">
-              {lang === "fr"
-                ? "Yow Gifter rapproche les voisins autour d'un geste simple : transmettre ce qui ne sert plus plutôt que de le jeter, dans la dignité et la confiance."
-                : "Yow Gifter brings neighbors together around a simple gesture: passing on what is no longer needed instead of throwing it away, with dignity and trust."}
-            </p>
+          <div className="h-px w-full bg-white/10 my-2" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
-              {items.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div key={item.title} className="flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-[10px] bg-white/5 border border-white/10 text-[#10B981] flex items-center justify-center shrink-0 mt-0.5">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">{item.title}</h3>
-                      <p className="text-xs text-[#A1ABA6] mt-0.5 leading-relaxed">{item.desc}</p>
-                    </div>
-                  </div>
-                );
-              })}
+          {/* Règle 2 */}
+          <div className="flex flex-col sm:flex-row gap-4 items-start">
+            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5" />
             </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-white mb-0.5">{t.rule2Title}</h3>
+              <p className="text-sm text-[#A1ABA6] leading-relaxed">
+                {t.rule2Desc}
+              </p>
+            </div>
+          </div>
 
-            <div className="pt-2">
-              <Link
-                href="#dons-disponibles"
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-[12px] bg-[#10B981] hover:bg-[#059669] text-[#07241B] text-sm font-semibold transition-colors"
-              >
-                <span>{lang === "fr" ? "Voir les dons disponibles" : "Browse available items"}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+          <div className="h-px w-full bg-white/10 my-2" />
+
+          {/* Règle 3 */}
+          <div className="flex flex-col sm:flex-row gap-4 items-start">
+            <div className="w-11 h-11 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+              <CalendarClock className="w-5 h-5" />
             </div>
+            <div>
+              <h3 className="text-base sm:text-lg font-bold text-white mb-0.5">{t.rule3Title}</h3>
+              <p className="text-sm text-[#A1ABA6] leading-relaxed">
+                {t.rule3Desc}
+              </p>
+            </div>
+          </div>
+
+          <div className="h-px w-full bg-white/10 my-2" />
+
+          {/* Lien vers la Politique de Confidentialité */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
+            <div className="flex items-center gap-2 text-sm font-medium text-white">
+              <Lock className="w-4 h-4 text-[#10B981]" />
+              <span>{t.privacyLink}</span>
+            </div>
+            
+            <Link
+              href="/politique-de-confidentialite"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors border border-white/10"
+            >
+              <span>{t.privacyBtn}</span>
+              <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </div>

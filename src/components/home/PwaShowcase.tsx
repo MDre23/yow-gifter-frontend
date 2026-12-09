@@ -52,15 +52,15 @@ export default function PwaShowcase() {
                 <div>
                   <div className="relative aspect-[16/10] rounded-[12px] overflow-hidden bg-[#F2F3F2] dark:bg-[#1B221F]">
                     <Image
-                      src="/images/imgf_objets.png"
+                      src="/images/imgMock1.png"
                       alt="Aperçu don"
                       fill
-                      sizes="260px"
+                      sizes="220px"
                       className="object-cover"
                     />
                   </div>
                   <p className="text-xs font-semibold text-[#111312] dark:text-[#F1F4F2] mt-1.5 truncate">
-                    {lang === "fr" ? "Objets du quotidien" : "Everyday items"}
+                    Pull en bonne etat
                   </p>
                   <p className="text-[11px] text-[#5A615E] dark:text-[#A1ABA6]">
                     Melen · {lang === "fr" ? "Disponible" : "Available"}
@@ -70,15 +70,15 @@ export default function PwaShowcase() {
                 <div>
                   <div className="relative aspect-[16/10] rounded-[12px] overflow-hidden bg-[#F2F3F2] dark:bg-[#1B221F]">
                     <Image
-                      src="/images/imgf.png"
+                      src="/images/imgMock2.png"
                       alt="Aperçu partage"
                       fill
-                      sizes="260px"
+                      sizes="220px"
                       className="object-cover"
                     />
                   </div>
                   <p className="text-xs font-semibold text-[#111312] dark:text-[#F1F4F2] mt-1.5 truncate">
-                    {lang === "fr" ? "Entraide de quartier" : "Neighborhood mutual aid"}
+                  Jouet pour enfant
                   </p>
                   <p className="text-[11px] text-[#5A615E] dark:text-[#A1ABA6]">
                     Bastos · {lang === "fr" ? "Disponible" : "Available"}
