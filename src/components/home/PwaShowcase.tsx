@@ -70,7 +70,7 @@ export default function PwaShowcase() {
                 <div>
                   <div className="relative aspect-[16/10] rounded-[12px] overflow-hidden bg-[#F2F3F2] dark:bg-[#1B221F]">
                     <Image
-                      src="/images/imgMock2.png"
+                      src="/images/spiderman.png"
                       alt="Aperçu partage"
                       fill
                       sizes="210px"
