@@ -39,10 +39,10 @@ export default function Manifesto() {
 
   return (
     <section className="relative overflow-hidden py-16 lg:py-24 bg-[#07241B] text-[#F1F4F2]">
-      {/* 🎨 Texture de fond */}
+      {/* 🎨 Texture de fond (Image superposée au vert sombre) */}
       <div className="absolute inset-0 z-0 pointer-events-none opacity-20 mix-blend-overlay">
         <Image
-          src="/images/imgfontManifesto.png"
+          src="/images/imgfontManifesto--.png"
           alt="Texture de fond"
           fill
           sizes="100vw"
@@ -52,76 +52,76 @@ export default function Manifesto() {
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* En-tête de la section */}
-        <div className="text-center max-w-2xl mx-auto mb-8">
+        <div className="text-center max-w-2xl mx-auto mb-10">
           <p className="text-xs font-semibold tracking-widest uppercase text-[#9BE564] mb-3">
             {t.kicker}
           </p>
           <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
             {t.title}
           </h2>
-          <p className="mt-3 text-sm sm:text-base text-[#A1ABA6] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-[#A1ABA6] leading-relaxed">
             {t.subtitle}
           </p>
         </div>
 
-        {/* Carte principale (Paddings et espacements réduits) */}
-        <div className="rounded-[24px] bg-white/5 backdrop-blur-md border border-white/10 p-5 sm:p-8 shadow-2xl space-y-4">
+        {/* Carte principale avec effet Glassmorphism */}
+        <div className="rounded-[24px] bg-white/5 backdrop-blur-md border border-white/10 p-6 sm:p-10 shadow-2xl space-y-8">
           
-          {/* Règle 1 */}
-          <div className="flex flex-col sm:flex-row gap-4 items-start">
-            <div className="w-11 h-11 rounded-2xl bg-[#10B981]/20 text-[#10B981] flex items-center justify-center shrink-0">
-              <Handshake className="w-5 h-5" />
+          {/* Règle 1 : Solidarité et Respect */}
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+            <div className="w-12 h-12 rounded-2xl bg-[#10B981]/20 text-[#10B981] flex items-center justify-center shrink-0">
+              <Handshake className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white mb-0.5">{t.rule1Title}</h3>
+              <h3 className="text-lg font-bold text-white mb-1">{t.rule1Title}</h3>
               <p className="text-sm text-[#A1ABA6] leading-relaxed">
                 {t.rule1Desc}
               </p>
             </div>
           </div>
 
-          <div className="h-px w-full bg-white/10 my-2" />
+          <div className="h-px w-full bg-white/10" />
 
-          {/* Règle 2 */}
-          <div className="flex flex-col sm:flex-row gap-4 items-start">
-            <div className="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
-              <ShieldAlert className="w-5 h-5" />
+          {/* Règle 2 : Anti-Arnaque */}
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+            <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-500 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white mb-0.5">{t.rule2Title}</h3>
+              <h3 className="text-lg font-bold text-white mb-1">{t.rule2Title}</h3>
               <p className="text-sm text-[#A1ABA6] leading-relaxed">
                 {t.rule2Desc}
               </p>
             </div>
           </div>
 
-          <div className="h-px w-full bg-white/10 my-2" />
+          <div className="h-px w-full bg-white/10" />
 
-          {/* Règle 3 */}
-          <div className="flex flex-col sm:flex-row gap-4 items-start">
-            <div className="w-11 h-11 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
-              <CalendarClock className="w-5 h-5" />
+          {/* Règle 3 : Ponctualité et Transparence */}
+          <div className="flex flex-col sm:flex-row gap-5 items-start">
+            <div className="w-12 h-12 rounded-2xl bg-sky-500/20 text-sky-400 flex items-center justify-center shrink-0">
+              <CalendarClock className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-white mb-0.5">{t.rule3Title}</h3>
+              <h3 className="text-lg font-bold text-white mb-1">{t.rule3Title}</h3>
               <p className="text-sm text-[#A1ABA6] leading-relaxed">
                 {t.rule3Desc}
               </p>
             </div>
           </div>
 
-          <div className="h-px w-full bg-white/10 my-2" />
+          <div className="h-px w-full bg-white/10" />
 
           {/* Lien vers la Politique de Confidentialité */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-1">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
             <div className="flex items-center gap-2 text-sm font-medium text-white">
-              <Lock className="w-4 h-4 text-[#10B981]" />
+              <Lock className="w-5 h-5 text-[#10B981]" />
               <span>{t.privacyLink}</span>
             </div>
             
             <Link
               href="/politique-de-confidentialite"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors border border-white/10"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors border border-white/10"
             >
               <span>{t.privacyBtn}</span>
               <ArrowRight className="w-4 h-4" />

@@ -73,7 +73,7 @@ export default function PwaShowcase() {
                       src="/images/imgMock2.png"
                       alt="Aperçu partage"
                       fill
-                      sizes="110px"
+                      sizes="210px"
                       className="object-cover"
                     />
                   </div>
