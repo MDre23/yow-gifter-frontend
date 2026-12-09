@@ -13,9 +13,6 @@ import HomeClientWrapper from "@/components/home/HomeClientWrapper";
 import { donationService, DEFAULT_DONATION_IMAGE } from "@/services/donation.service";
 import { Product } from "@/types";
 
-// 👇 AJOUTE CETTE LIGNE ICI 👇
-export const dynamic = "force-dynamic";
-
 async function HomeProductGrid() {
   let mappedProducts: Product[] = [];
   try {
@@ -55,11 +52,9 @@ export default function HomePage() {
         >
           <HomeProductGrid />
         </Suspense>
-        <ImpactMetrics />
-        <Manifesto />
         <HowItWorks />
         <PwaShowcase />
-        <CTA />
+        <Manifesto />
       </main>
       <Footer />
     </div>
